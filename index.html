@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt Master – Trợ lý soạn prompt</title>
+<meta name="description" content="Trả lời vài câu hỏi, nhận ngay prompt hoàn chỉnh cho ChatGPT, Gemini, Claude.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%235b4cf0%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2256%22 text-anchor=%22middle%22 fill=%22white%22%3E✦%3C/text%3E%3C/svg%3E">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5fb;--card:#fff;--ink:#141332;--ink2:#3d3c5c;--mut:#78779a;--line:#e9e7f3;--line2:#dcd9ec;
+  --p:#5b4cf0;--p2:#8b5cf6;--pink:#ec4899;--pl:#f1eeff;--ok:#10b981;--warn:#f59e0b;--bad:#ef4444;
+  --grad:linear-gradient(135deg,#5b4cf0 0%,#8b5cf6 55%,#ec4899 100%);
+  --sh1:0 1px 2px rgba(20,19,50,.04),0 2px 8px rgba(20,19,50,.04);
+  --sh2:0 10px 30px -10px rgba(91,76,240,.35);
+  --r:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:
+  radial-gradient(600px 400px at 8% -5%,rgba(139,92,246,.16),transparent 70%),
+  radial-gradient(500px 380px at 100% 0%,rgba(236,72,153,.10),transparent 70%),
+  radial-gradient(700px 500px at 60% 110%,rgba(91,76,240,.08),transparent 70%)}
+button{font:inherit;cursor:pointer;color:inherit}
+a{color:var(--p)}
+.hidden{display:none!important}
+.screen{display:none}.screen.on{display:block}
+
+/* ================= SPLASH ================= */
+#splash{position:fixed;inset:0;display:none;place-items:center}
+#splash.on{display:grid}
+.spin{width:42px;height:42px;border-radius:50%;border:4px solid #e6e2fb;border-top-color:var(--p);animation:rot 0.8s linear infinite;margin:auto}
+@keyframes rot{to{transform:rotate(360deg)}}
+#splash p{color:var(--mut);margin-top:14px;text-align:center}
+
+/* ================= LOGIN ================= */
+#login.on{display:grid;min-height:100vh;grid-template-columns:1.1fr 1fr}
+.hero{background:var(--grad);color:#fff;padding:56px 64px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:520px;height:520px;border-radius:50%;background:rgba(255,255,255,.08);right:-160px;bottom:-200px}
+.hero:before{content:"";position:absolute;width:300px;height:300px;border-radius:50%;background:rgba(255,255,255,.06);right:120px;top:-120px}
+.logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px;letter-spacing:-.01em}
+.logo i{font-style:normal;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.2);backdrop-filter:blur(6px);font-size:20px}
+.hero h1{font-size:44px;line-height:1.12;letter-spacing:-.02em;margin:0 0 16px;font-weight:800;max-width:520px}
+.hero h1 em{font-style:normal;background:rgba(255,255,255,.18);padding:0 10px;border-radius:10px}
+.hero p.lead{font-size:17px;opacity:.92;max-width:470px;margin:0 0 30px}
+.feats{display:grid;gap:12px;max-width:470px;position:relative;z-index:1}
+.feat{display:flex;gap:14px;align-items:flex-start;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:13px 16px;backdrop-filter:blur(6px)}
+.feat b{display:block;font-size:14.5px}.feat span{font-size:13px;opacity:.88}
+.feat .fi{font-size:20px;line-height:1}
+.hero small{opacity:.75;font-size:12.5px;position:relative;z-index:1}
+.login-side{display:grid;place-items:center;padding:40px 24px}
+.lcard{width:100%;max-width:410px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:36px 32px;box-shadow:0 30px 60px -30px rgba(20,19,50,.25)}
+.lcard h2{margin:0 0 6px;font-size:26px;letter-spacing:-.01em}
+.lcard .sub{color:var(--mut);margin:0 0 24px}
+.acct{display:flex;align-items:center;gap:14px;border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:16px;background:#fbfaff}
+.av{width:44px;height:44px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font-weight:700;font-size:17px;flex:none;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.acct .nm{font-weight:650}.acct .em{font-size:13px;color:var(--mut);word-break:break-all}
+.gbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;border:0;border-radius:14px;padding:14px;font-weight:650;font-size:15.5px;background:var(--ink);color:#fff;transition:.2s}
+.gbtn:hover{transform:translateY(-1px);box-shadow:0 12px 24px -12px rgba(20,19,50,.6)}
+.gbtn svg{background:#fff;border-radius:50%;padding:3px;width:24px;height:24px}
+.gbtn:disabled{opacity:.6;transform:none}
+.switch{display:block;text-align:center;margin-top:14px;font-size:14px;color:var(--mut);text-decoration:none}
+.switch:hover{color:var(--p)}
+.gsi{display:flex;justify-content:center;min-height:44px}
+.loginmsg{text-align:center;font-size:13.5px;color:var(--p);margin-top:10px;min-height:18px}
+.choose{text-align:center;font-size:13px;color:var(--mut);margin:6px 0 0}
+.privacy{margin-top:24px;padding-top:18px;border-top:1px dashed var(--line2);font-size:12.5px;color:var(--mut);display:flex;gap:10px}
+@media(max-width:900px){#login.on{grid-template-columns:1fr}.hero{padding:32px 24px}.hero h1{font-size:30px}.feats{display:none}.hero small{display:none}}
+
+/* ================= TOPBAR ================= */
+.top{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.78);backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1240px;margin:auto;padding:11px 24px;display:flex;align-items:center;gap:18px}
+.top .logo{color:var(--ink);font-size:17px;white-space:nowrap}
+.top .logo i{background:var(--grad);color:#fff;width:34px;height:34px;border-radius:10px;font-size:16px}
+.top .logo small{font-weight:500;color:var(--mut);font-size:12px;display:block;margin-top:-3px}
+.prog{flex:1;display:flex;align-items:center;gap:12px;min-width:0;max-width:520px;margin:0 auto}
+.track{flex:1;height:6px;background:#ece9f7;border-radius:9px;overflow:hidden}
+.track div{height:100%;background:var(--grad);border-radius:9px;transition:width .4s cubic-bezier(.2,.8,.2,1)}
+.prog span{font-size:12.5px;color:var(--mut);white-space:nowrap;font-weight:500}
+.tbtn{border:1px solid var(--line);background:#fff;border-radius:11px;padding:8px 13px;font-size:13.5px;font-weight:500;display:inline-flex;align-items:center;gap:7px;transition:.15s;white-space:nowrap}
+.tbtn:hover{border-color:#c9c2f7;color:var(--p)}
+.me{position:relative}
+.me>button{border:0;background:none;padding:2px;border-radius:50%}
+.me .av{width:36px;height:36px;font-size:14px;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #ddd6fe}
+.menu{position:absolute;right:0;top:48px;width:270px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 48px -16px rgba(20,19,50,.25);padding:8px;display:none;animation:pop .15s}
+.menu.on{display:block}
+@keyframes pop{from{opacity:0;transform:translateY(-4px) scale(.98)}}
+.menu .who{padding:10px 12px 12px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.menu .who b{display:block}.menu .who span{font-size:12.5px;color:var(--mut);word-break:break-all}
+.menu button,.menu a{display:flex;width:100%;gap:10px;align-items:center;border:0;background:none;padding:10px 12px;border-radius:10px;font-size:14px;text-align:left;text-decoration:none;color:var(--ink)}
+.menu button:hover,.menu a:hover{background:var(--pl)}
+.menu .danger{color:var(--bad)}
+
+/* ================= LAYOUT ================= */
+.layout{max-width:1240px;margin:auto;padding:28px 24px 60px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:32px}
+.rail{position:sticky;top:86px;align-self:start}
+.rail ol{list-style:none;margin:0;padding:0;position:relative}
+.rail ol:before{content:"";position:absolute;left:25px;top:22px;bottom:22px;width:2px;background:var(--line)}
+.rail li{display:flex;gap:12px;align-items:center;padding:9px 11px;border-radius:14px;cursor:pointer;color:var(--mut);position:relative;transition:.15s}
+.rail li:hover{background:rgba(255,255,255,.7)}
+.rail li b{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center;font-size:12.5px;background:#fff;z-index:1;transition:.2s}
+.rail li span{font-size:14px;line-height:1.25;font-weight:600}
+.rail li span small{display:block;font-size:11.5px;color:#a3a2bd;font-weight:400}
+.rail li.on{background:#fff;color:var(--ink);box-shadow:var(--sh1)}
+.rail li.on b{border:0;background:var(--grad);color:#fff;box-shadow:0 4px 12px -2px rgba(91,76,240,.5)}
+.rail li.done b{border-color:var(--p);color:var(--p)}
+.mini{margin-top:18px;padding:16px;background:#fff;border-radius:16px;border:1px solid var(--line);box-shadow:var(--sh1)}
+.mini .t{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--mut);margin-bottom:8px}
+.mini .t b{font-size:20px;font-weight:800}
+.mini .bar{height:7px;background:#efedf8;border-radius:9px;overflow:hidden}
+.mini .bar div{height:100%;transition:width .4s,background .4s;border-radius:9px}
+
+/* ================= STEP ================= */
+.step{display:none}.step.on{display:block;animation:fadeUp .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.sh{margin:0 0 20px}
+.sh .k{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--pl);color:var(--p);padding:4px 10px;border-radius:99px}
+.sh h2{margin:10px 0 6px;font-size:30px;line-height:1.2;letter-spacing:-.02em;font-weight:800}
+.sh p{margin:0;color:var(--mut);font-size:15px}
+
+.q{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px 24px;margin-bottom:16px;box-shadow:var(--sh1);transition:border .2s,box-shadow .2s}
+.q:focus-within{border-color:#cfc8fb;box-shadow:0 0 0 4px rgba(91,76,240,.06),var(--sh1)}
+.qt{font-weight:700;font-size:15.5px;margin:0 0 3px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tag{font-size:10.5px;font-weight:700;letter-spacing:.03em;border-radius:6px;padding:2px 7px;text-transform:uppercase}
+.tag.req{color:#be123c;background:#ffe4e6}.tag.opt{color:var(--mut);background:#f1f0f7}
+.qd{color:var(--mut);font-size:13.5px;margin:0 0 14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+input[type=text],input[type=search],textarea{width:100%;padding:13px 15px;border:1.5px solid var(--line2);border-radius:13px;font:inherit;background:#fcfcff;color:var(--ink);transition:.15s}
+textarea{min-height:112px;resize:vertical;line-height:1.6}
+textarea.big{min-height:160px;font-size:15.5px}
+input:focus,textarea:focus{outline:none;border-color:var(--p);background:#fff;box-shadow:0 0 0 4px rgba(91,76,240,.12)}
+::placeholder{color:#b0afc8}
+
+/* search + group pills */
+.finder{display:flex;gap:12px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.search{position:relative;flex:1;min-width:240px}
+.search input{padding-left:42px;border-radius:99px;background:#fff}
+.search svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--mut)}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 13px;font-size:13px;font-weight:500;color:var(--ink2);transition:.15s}
+.pill:hover{border-color:#c9c2f7}
+.pill.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* field tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:10px}
+.tile{position:relative;border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:14px;text-align:left;display:flex;gap:12px;align-items:center;transition:.18s;min-height:64px}
+.tile:hover{border-color:#c9c2f7;transform:translateY(-2px);box-shadow:0 10px 22px -14px rgba(91,76,240,.5)}
+.tile .ic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:#f4f2fd;transition:.18s}
+.tile .nm{font-size:13.8px;font-weight:600;line-height:1.3}
+.tile .ct{display:block;font-size:11.5px;color:var(--mut);font-weight:400;margin-top:2px}
+.tile.on{border-color:var(--p);background:linear-gradient(#fff,#fff) padding-box,var(--grad) border-box;border-color:transparent;box-shadow:var(--sh2)}
+.tile.on .ic{background:var(--grad)}
+.tile.on:after{content:"✓";position:absolute;top:8px;right:10px;width:18px;height:18px;border-radius:50%;background:var(--p);color:#fff;font-size:11px;display:grid;place-items:center;font-weight:700}
+.tile.other{border-style:dashed;color:var(--mut)}
+.tile.other .ic{background:#fff;border:1.5px dashed var(--line2)}
+.dtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.dtile{border:1.5px solid var(--line);background:#fff;border-radius:13px;padding:11px 14px;text-align:left;font-size:14px;font-weight:500;display:flex;align-items:center;gap:10px;transition:.15s}
+.dtile:hover{border-color:#c9c2f7;background:#fcfbff}
+.dtile .dot{width:8px;height:8px;border-radius:50%;background:var(--line2);flex:none;transition:.15s}
+.dtile.on{border-color:var(--p);background:var(--pl);color:var(--p);font-weight:650}
+.dtile.on .dot{background:var(--p);box-shadow:0 0 0 4px rgba(91,76,240,.18)}
+.dtile.other{border-style:dashed;color:var(--mut)}
+.other-in{margin-top:12px}
+.selbar{display:flex;align-items:center;gap:10px;background:var(--pl);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:14px;color:var(--ink2)}
+.selbar b{color:var(--p)}
+.selbar .chg{margin-left:auto;border:1px solid #d9d2fb;background:#fff;border-radius:99px;padding:5px 12px;font-size:13px;font-weight:600;color:var(--p);white-space:nowrap;flex:none}
+.selbar .chg:hover{background:var(--p);color:#fff}
+.results{display:grid;gap:6px}
+.res{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;text-align:left;font-size:14px;display:flex;gap:10px;align-items:center}
+.res:hover{border-color:#c9c2f7;background:#fcfbff}
+.res small{color:var(--mut)}
+.empty{color:var(--mut);font-size:14px;padding:10px 2px}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:8px 15px;font-size:14px;transition:.15s;display:inline-flex;gap:6px;align-items:center}
+.chip:hover{border-color:#c9c2f7}
+.chip.on{background:var(--p);border-color:var(--p);color:#fff;box-shadow:0 6px 14px -8px rgba(91,76,240,.8)}
+.chip.rule{border-style:dashed;border-color:#f5c26b;background:#fffaf0}
+.chip.rule.on{background:#f59e0b;border-color:#f59e0b;color:#fff;box-shadow:none}
+.chip.sug{background:#f8f7fd;border-color:transparent;color:var(--ink2)}
+.chip.sug:hover{background:var(--pl);color:var(--p)}
+.opts{display:grid;gap:8px}
+.optn{border:1.5px solid var(--line);background:#fff;border-radius:13px;padding:11px 14px;text-align:left;font-size:14px;display:flex;align-items:center;gap:10px;transition:.15s}
+.optn:before{content:"";width:16px;height:16px;border-radius:50%;border:2px solid var(--line2);flex:none;transition:.15s}
+.optn:hover{border-color:#c9c2f7}
+.optn.on{border-color:var(--p);background:var(--pl);font-weight:600}
+.optn.on:before{border:5px solid var(--p)}
+
+/* nav */
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:24px}
+.btn{border:0;border-radius:14px;padding:13px 24px;font-weight:650;font-size:15px;transition:.18s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.pri{background:var(--grad);color:#fff;box-shadow:var(--sh2)}
+.btn.pri:hover{transform:translateY(-1px);box-shadow:0 14px 30px -10px rgba(91,76,240,.55)}
+.btn.ghost{background:#fff;border:1.5px solid var(--line)}
+.btn.ghost:hover{border-color:#c9c2f7;color:var(--p)}
+.btn.dark{background:var(--ink);color:#fff}
+.kbd{font-size:12px;color:var(--mut)}
+
+/* result */
+.result{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:18px;align-items:start}
+.editor{background:#13122b;border-radius:20px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(20,19,50,.6)}
+.ed-h{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.08);color:#a9a7d0;font-size:12.5px}
+.ed-h i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.ed-h .fn{margin-left:8px;font-family:"JetBrains Mono",monospace}
+.ed-h .cnt{margin-left:auto}
+#final{display:block;width:100%;min-height:560px;border:0;background:transparent;color:#e7e6ff;font-family:"JetBrains Mono",Consolas,monospace;font-size:13.5px;line-height:1.75;padding:18px 22px;resize:vertical;border-radius:0}
+#final:focus{box-shadow:none}
+.side>*{margin-bottom:12px}
+.scard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--sh1)}
+.ring{display:flex;align-items:center;gap:14px}
+.ring .n{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.ring .l{font-size:13px;font-weight:650;margin-top:4px}
+.tips{margin:14px 0 0;padding:0;list-style:none;font-size:13.5px}
+.tips li{padding:9px 0 9px 26px;border-top:1px solid var(--line);position:relative;cursor:pointer;transition:.15s}
+.tips li:before{content:"+";position:absolute;left:0;top:9px;width:18px;height:18px;border-radius:6px;background:#fff7e6;color:var(--warn);font-weight:800;display:grid;place-items:center;font-size:13px}
+.tips li:hover{color:var(--p)}
+.tips li small{color:#a3a2bd}
+.tips li.ok{cursor:default;color:var(--ok)}.tips li.ok:before{content:"✓";background:#e7f9f1;color:var(--ok)}
+.side .btn{width:100%}
+.saved{font-size:12.5px;color:var(--mut);text-align:center}
+.saved a{font-weight:600}
+.how{font-size:13.5px;color:var(--ink2)}
+.how ol{margin:8px 0 0;padding-left:18px}.how li{margin:3px 0}
+
+/* drawer */
+.ovl{position:fixed;inset:0;background:rgba(20,19,50,.38);backdrop-filter:blur(2px);z-index:40;display:none}
+.ovl.on{display:block;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:#fff;z-index:41;transform:translateX(102%);transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:-20px 0 50px -20px rgba(20,19,50,.3)}
+.drawer.on{transform:none}
+.dh{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.dh h3{margin:0;font-size:18px;flex:1}
+.x{border:0;background:#f4f3fa;width:34px;height:34px;border-radius:10px;font-size:18px}
+.db{padding:16px 20px;overflow:auto;flex:1}
+.hitem{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;transition:.15s}
+.hitem:hover{border-color:#c9c2f7;box-shadow:var(--sh1)}
+.hitem .meta{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:6px}
+.hitem .tt{font-weight:600;font-size:14px;margin-bottom:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hitem .fd{font-size:12.5px;color:var(--p);margin-bottom:10px}
+.hitem .acts{display:flex;gap:8px}
+.hitem .acts button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 11px;font-size:13px}
+.hitem .acts button:hover{border-color:var(--p);color:var(--p)}
+.df{padding:14px 20px;border-top:1px solid var(--line)}
+.sk{height:86px;border-radius:14px;margin-bottom:10px;background:linear-gradient(90deg,#f3f2f9 25%,#ebe9f5 50%,#f3f2f9 75%);background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+.modal{position:fixed;inset:0;z-index:45;display:none;align-items:center;justify-content:center;padding:20px}
+.modal.on{display:flex}
+.mc{background:#fff;border-radius:20px;max-width:860px;width:100%;max-height:86vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 40px 80px -30px rgba(20,19,50,.5);animation:pop .2s}
+#peekOut{margin:0;padding:20px 22px;overflow:auto;white-space:pre-wrap;font-family:"JetBrains Mono",monospace;font-size:13px;line-height:1.7;background:#fbfaff;color:var(--ink2)}
+
+.toast{position:fixed;bottom:26px;left:50%;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:60;box-shadow:0 14px 30px -10px rgba(20,19,50,.5);font-weight:500}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:980px){
+  .result{grid-template-columns:1fr}
+  .layout{grid-template-columns:minmax(0,1fr);padding:16px 14px 50px;gap:16px}
+  .rail{position:static}
+  .rail ol{display:flex;overflow-x:auto;gap:4px;padding-bottom:4px;scrollbar-width:none}
+  .rail ol:before{display:none}
+  .rail li{flex:none;padding:6px 10px 6px 6px}
+  .rail li span small{display:none}
+  .rail li:not(.on) span{display:none}
+  .mini{display:none}
+  .top-in{padding:9px 14px;gap:10px}
+  .prog,.top .logo small,.tbtn .lbl{display:none}
+  .top-in{justify-content:space-between}.top .logo{margin-right:auto}
+  .sh h2{font-size:23px}
+  .q{padding:18px 16px}
+  .g2{grid-template-columns:1fr}
+  .tiles{grid-template-columns:repeat(auto-fill,minmax(145px,1fr))}
+  .tile{padding:11px;gap:9px}.tile .ic{width:32px;height:32px;font-size:17px}.tile .nm{font-size:13px}
+  .dtiles{grid-template-columns:1fr}
+  #final{min-height:420px}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= SPLASH ================= -->
+<div id="splash" class="on"><div><div class="spin"></div><p>Đang tải Prompt Master…</p></div></div>
+
+<!-- ================= LOGIN ================= -->
+<div id="login" class="screen">
+  <div class="hero">
+    <div class="logo"><i>✦</i>Prompt Master</div>
+    <div style="position:relative;z-index:1">
+      <h1>Biến ý tưởng thành <em>prompt</em> hoàn chỉnh</h1>
+      <p class="lead">Trả lời vài câu hỏi đơn giản, nhận ngay câu lệnh chuẩn chỉnh cho ChatGPT, Gemini, Claude, Copilot.</p>
+      <div class="feats">
+        <div class="feat"><span class="fi">🧭</span><div><b>36 lĩnh vực, gần 190 bộ phận</b><span>Gợi ý sẵn vai trò, công việc và yêu cầu riêng theo nghề.</span></div></div>
+        <div class="feat"><span class="fi">🎯</span><div><b>Chấm điểm độ đầy đủ</b><span>Biết ngay prompt còn thiếu gì để AI trả lời đúng ý.</span></div></div>
+        <div class="feat"><span class="fi">🔒</span><div><b>Nhật ký thuộc về bạn</b><span>Mọi prompt được lưu trong Google Drive của chính bạn.</span></div></div>
+      </div>
+    </div>
+    <small>© Prompt Master · Không sử dụng AI, không thu thập nội dung prompt · <a href="privacy.html" style="color:#fff">Quyền riêng tư</a></small>
+  </div>
+  <div class="login-side">
+    <div class="lcard">
+      <h2>Chào bạn 👋</h2>
+      <p class="sub">Đăng nhập bằng tài khoản Google để bắt đầu. Chỉ cần đăng nhập một lần trên mỗi thiết bị.</p>
+      <div id="gsiBtn" class="gsi"></div>
+      <div class="loginmsg" id="loginMsg"></div>
+      <p class="choose">Google sẽ hiện danh sách tài khoản Gmail trên máy để bạn chọn.</p>
+      <div class="privacy"><span>🔒</span><span>Ứng dụng chỉ đọc tên, ảnh đại diện và địa chỉ Gmail. Nhật ký prompt được lưu trong Google Drive của chính bạn; ứng dụng chỉ truy cập đúng file nhật ký do nó tạo.</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app" class="screen">
+<div class="top"><div class="top-in">
+  <div class="logo"><i>✦</i><div>Prompt Master<small>Trợ lý soạn prompt</small></div></div>
+  <div class="prog"><div class="track"><div id="progBar"></div></div><span id="progTxt"></span></div>
+  <button class="tbtn" onclick="openPeek()">👁<span class="lbl">Xem nhanh</span></button>
+  <button class="tbtn" onclick="openHistory()">🕘<span class="lbl">Lịch sử</span></button>
+  <div class="me">
+    <button onclick="toggleMenu(event)" title="Tài khoản"><div class="av" id="tAv"></div></button>
+    <div class="menu" id="menu">
+      <div class="who"><b id="mName"></b><span id="mEmail"></span></div>
+      <button onclick="openHistory()">🕘 Lịch sử prompt</button>
+      <a id="mLog" href="#" target="_blank">📄 Mở file nhật ký trên Drive</a>
+      <button onclick="resetAll()">✨ Làm prompt mới</button>
+      <button class="danger" onclick="doLogout()">⎋ Đăng xuất</button>
+    </div>
+  </div>
+</div></div>
+
+<div class="layout">
+  <aside class="rail">
+    <ol id="rail"></ol>
+    <div class="mini"><div class="t"><span>Độ đầy đủ</span><b id="miniN">0</b></div><div class="bar"><div id="miniBar"></div></div></div>
+  </aside>
+
+  <main>
+    <!-- 1 -->
+    <section class="step" data-t="Lĩnh vực" data-s="Bạn làm ở đâu">
+      <div class="sh"><span class="k">Bước 1 / 6</span><h2>Bạn đang làm trong lĩnh vực nào?</h2><p>Chọn lĩnh vực rồi chọn bộ phận. Có thể gõ tìm nhanh, hoặc chọn “Khác” để tự điền.</p></div>
+      <div class="q" id="fieldBox">
+        <div class="finder">
+          <div class="search">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" id="q" placeholder="Tìm lĩnh vực hoặc bộ phận, VD: tín dụng, kế toán, lễ tân…" autocomplete="off">
+          </div>
+        </div>
+        <div class="pills" id="pills"></div>
+        <div id="searchRes" class="results hidden"></div>
+        <div class="tiles" id="fieldTiles"></div>
+      </div>
+      <div class="q hidden" id="deptBox">
+        <div class="selbar" id="selbar"></div>
+        <input type="text" id="fieldOther" class="hidden" style="margin-bottom:16px" placeholder="Nhập lĩnh vực của bạn, VD: Hàng không vũ trụ">
+        <div class="qt">Bộ phận / vị trí công việc</div>
+        <p class="qd" id="deptHint">Chọn bộ phận gần nhất với công việc của bạn.</p>
+        <div class="dtiles" id="deptTiles"></div>
+        <input type="text" id="deptOther" class="other-in hidden" placeholder="Nhập bộ phận hoặc vị trí của bạn">
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="step" data-t="Nhiệm vụ" data-s="AI cần làm gì">
+      <div class="sh"><span class="k">Bước 2 / 6</span><h2>Bạn muốn AI làm gì?</h2><p>Càng cụ thể càng tốt: làm việc gì, với đối tượng nào, trong phạm vi nào.</p></div>
+      <div class="q" id="taskSugBox">
+        <div class="qt">Công việc gợi ý <span class="tag opt">bấm để điền nhanh</span></div>
+        <p class="qd">Gợi ý theo bộ phận bạn đã chọn. Bấm rồi chỉnh lại cho đúng ý.</p>
+        <div class="chips" id="taskChips"></div>
+      </div>
+      <div class="q">
+        <div class="qt">Mô tả nhiệm vụ <span class="tag req">bắt buộc</span></div>
+        <p class="qd">VD: “Phân tích báo cáo tài chính 3 năm của Công ty A và đánh giá khả năng trả nợ khoản vay 20 tỷ đồng”.</p>
+        <textarea id="task" class="big" placeholder="Viết tự nhiên như đang giao việc cho một đồng nghiệp giỏi…"></textarea>
+      </div>
+      <div class="q">
+        <div class="qt">Các bước AI nên làm theo <span class="tag opt">không bắt buộc</span></div>
+        <p class="qd">Nếu bạn đã biết cách làm, ghi mỗi dòng một bước.</p>
+        <textarea id="steps" placeholder="Đọc và tóm tắt số liệu chính&#10;Tính các chỉ số thanh khoản, đòn bẩy&#10;Nhận xét điểm mạnh, điểm yếu"></textarea>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="step" data-t="Bối cảnh" data-s="Mục tiêu, người đọc">
+      <div class="sh"><span class="k">Bước 3 / 6</span><h2>Cho AI biết bối cảnh</h2><p>AI làm tốt hơn nhiều khi biết kết quả dùng vào việc gì và cho ai đọc.</p></div>
+      <div class="q">
+        <div class="qt">Kết quả sẽ được dùng để làm gì?</div>
+        <p class="qd">Mục tiêu cuối cùng, VD: “Làm căn cứ trình Hội đồng tín dụng phê duyệt trong tuần này”.</p>
+        <textarea id="goal" placeholder="Mục tiêu cuối cùng của bạn…"></textarea>
+      </div>
+      <div class="g2">
+        <div class="q"><div class="qt">Bạn là ai?</div><p class="qd">Vị trí, kinh nghiệm.</p><input type="text" id="who" placeholder="VD: Chuyên viên tín dụng, 2 năm kinh nghiệm"></div>
+        <div class="q"><div class="qt">Ai sẽ đọc kết quả?</div><p class="qd">Người nhận, cấp phê duyệt.</p><input type="text" id="audience" placeholder="VD: Lãnh đạo phòng, Hội đồng tín dụng"></div>
+      </div>
+      <div class="q">
+        <div class="qt">Tình huống hiện tại</div>
+        <p class="qd">Những điều AI cần biết mà không có trong tài liệu.</p>
+        <textarea id="situation" placeholder="VD: Khách hàng là doanh nghiệp xây dựng, doanh thu giảm 15% năm 2025, đề nghị vay bổ sung vốn lưu động"></textarea>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="step" data-t="Vai trò & dữ liệu" data-s="AI đóng vai ai">
+      <div class="sh"><span class="k">Bước 4 / 6</span><h2>AI nên đóng vai ai, và có dữ liệu gì?</h2><p>Vai trò đã được gợi ý theo bộ phận của bạn, có thể sửa lại.</p></div>
+      <div class="q">
+        <div class="qt">Vai trò của AI</div>
+        <p class="qd">AI sẽ trả lời bằng tư duy và thuật ngữ của vai trò này.</p>
+        <input type="text" id="role" placeholder="VD: chuyên gia thẩm định tín dụng doanh nghiệp">
+      </div>
+      <div class="q">
+        <div class="qt">Bạn sẽ đưa cho AI những gì?</div>
+        <p class="qd">Chọn một hoặc nhiều.</p>
+        <div class="chips" id="inputChips"></div>
+      </div>
+      <div class="q">
+        <div class="qt">Mô tả dữ liệu <span class="tag opt">không bắt buộc</span></div>
+        <p class="qd">Tên tài liệu, phạm vi, đơn vị tính, lưu ý khi đọc.</p>
+        <textarea id="inputDesc" placeholder="VD: File PDF báo cáo tài chính kiểm toán 2023–2025 (45 trang); số liệu tính bằng triệu đồng"></textarea>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="step" data-t="Kết quả" data-s="Định dạng, độ dài">
+      <div class="sh"><span class="k">Bước 5 / 6</span><h2>Bạn muốn nhận kết quả dạng nào?</h2><p>Chọn định dạng, độ dài, giọng văn và các mục cần có.</p></div>
+      <div class="q"><div class="qt">Định dạng</div><p class="qd">Chọn một hoặc nhiều.</p><div class="chips" id="formatChips"></div></div>
+      <div class="g2">
+        <div class="q"><div class="qt">Độ dài</div><p class="qd">Chọn một.</p><div class="opts" id="lengthOpts"></div></div>
+        <div class="q"><div class="qt">Giọng văn</div><p class="qd">Chọn một.</p><div class="opts" id="toneOpts"></div></div>
+      </div>
+      <div class="q">
+        <div class="qt">Các mục cần có <span class="tag opt">không bắt buộc</span></div>
+        <p class="qd">Mỗi dòng một mục, theo đúng thứ tự bạn muốn.</p>
+        <textarea id="structure" placeholder="Tóm tắt kết luận&#10;Bảng chỉ số tài chính&#10;Rủi ro chính&#10;Đề xuất"></textarea>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="step" data-t="Yêu cầu & ví dụ" data-s="Ràng buộc, tiêu chí">
+      <div class="sh"><span class="k">Bước 6 / 6</span><h2>AI bắt buộc phải làm hoặc tránh điều gì?</h2><p>Ô viền vàng là gợi ý riêng cho lĩnh vực bạn chọn.</p></div>
+      <div class="q"><div class="qt">Yêu cầu thường dùng</div><p class="qd">Chọn những yêu cầu phù hợp.</p><div class="chips" id="ruleChips"></div></div>
+      <div class="q">
+        <div class="qt">Yêu cầu khác <span class="tag opt">không bắt buộc</span></div>
+        <p class="qd">Mỗi dòng một ý.</p>
+        <textarea id="rulesOther" placeholder="VD: Đơn vị tiền là triệu đồng&#10;Không dùng tiếng Anh xen kẽ"></textarea>
+      </div>
+      <div class="g2">
+        <div class="q"><div class="qt">Ví dụ mẫu <span class="tag opt">không bắt buộc</span></div><p class="qd">Dán đoạn mẫu để AI bắt chước cách trình bày.</p><textarea id="example" placeholder="Dán đoạn mẫu…"></textarea></div>
+        <div class="q"><div class="qt">Thế nào là kết quả tốt?</div><p class="qd">Tiêu chí để AI tự kiểm tra.</p><textarea id="criteria" placeholder="VD: Người không chuyên đọc hiểu trong 3 phút; có kết luận rõ Đồng ý / Không đồng ý"></textarea></div>
+      </div>
+    </section>
+
+    <!-- DONE -->
+    <section class="step" data-t="Hoàn thiện" data-s="Sao chép & lưu">
+      <div class="sh"><span class="k">✦ Hoàn tất</span><h2>Prompt của bạn đã sẵn sàng</h2><p>Có thể sửa trực tiếp trong khung trước khi sao chép. Mỗi lần sao chép hoặc tải về sẽ được lưu vào nhật ký của bạn.</p></div>
+      <div class="result">
+        <div class="editor">
+          <div class="ed-h"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="fn">prompt.txt</span><span class="cnt" id="cnt"></span></div>
+          <textarea id="final" spellcheck="false"></textarea>
+        </div>
+        <div class="side">
+          <div class="scard">
+            <div class="ring">
+              <svg width="68" height="68" viewBox="0 0 68 68"><circle cx="34" cy="34" r="28" fill="none" stroke="#efedf8" stroke-width="8"/><circle id="arc" cx="34" cy="34" r="28" fill="none" stroke-width="8" stroke-linecap="round" transform="rotate(-90 34 34)" stroke-dasharray="175.9" stroke-dashoffset="175.9" style="transition:stroke-dashoffset .6s,stroke .4s"/></svg>
+              <div><div class="n" id="ringN">0</div><div class="l" id="ringL"></div></div>
+            </div>
+            <ul class="tips" id="tips"></ul>
+          </div>
+          <button class="btn pri" onclick="copyPrompt()">📋 Sao chép prompt</button>
+          <button class="btn ghost" onclick="downloadPrompt()">⬇ Tải file .txt</button>
+          <div class="saved" id="savedNote"></div>
+          <div class="scard how"><b>Cách dùng</b><ol><li>Mở ChatGPT, Gemini, Claude…</li><li>Dán prompt, đính kèm tài liệu (nếu có).</li><li>Gửi. Chưa ưng thì bấm vào mục còn thiếu ở trên để bổ sung.</li></ol></div>
+          <button class="btn ghost" onclick="resetAll()">✨ Làm prompt mới</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="nav" id="nav">
+      <button class="btn ghost" id="back">← Quay lại</button>
+      <span class="kbd" id="hintKey"></span>
+      <button class="btn pri" id="next">Tiếp tục →</button>
+    </div>
+  </main>
+</div>
+</div>
+
+<!-- History drawer -->
+<div class="ovl" id="ovl" onclick="closeAll()"></div>
+<div class="drawer" id="drawer">
+  <div class="dh"><h3>🕘 Lịch sử prompt</h3><button class="x" onclick="closeAll()">×</button></div>
+  <div class="db" id="hist"></div>
+  <div class="df"><a class="btn ghost" id="dLog" href="#" target="_blank" style="width:100%;text-decoration:none;color:inherit">📄 Mở file nhật ký trên Google Drive</a></div>
+</div>
+<!-- Peek -->
+<div class="modal" id="peek" onclick="if(event.target===this)closeAll()">
+  <div class="mc"><div class="dh"><h3>👁 Xem nhanh prompt</h3><button class="x" onclick="closeAll()">×</button></div><pre id="peekOut"></pre></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   DANH MỤC LĨNH VỰC – BỘ PHẬN – CÔNG VIỆC GỢI Ý
+   Mỗi lĩnh vực: { n: tên, i: biểu tượng, g: nhóm, r: [yêu cầu riêng], d: [bộ phận] }
+   Mỗi bộ phận: [tên, vai trò gợi ý cho AI, [công việc gợi ý]]
+   Thêm/bớt chỉ cần sửa trong file này.
+   ===================================================================== */
+var GROUPS = ["Tài chính – Kinh doanh", "Kỹ thuật – Công nghiệp", "Dịch vụ – Xã hội", "Công nghệ – Sáng tạo", "Nhà nước – Cá nhân"];
+
+var DATA = [
+/* ---------------- TÀI CHÍNH – KINH DOANH ---------------- */
+{ n: "Ngân hàng", i: "🏦", g: 0, r: ["Tuân thủ quy định của NHNN và chính sách nội bộ ngân hàng", "Không yêu cầu hay tiết lộ thông tin định danh khách hàng"], d: [
+  ["Tín dụng doanh nghiệp", "chuyên gia thẩm định tín dụng doanh nghiệp", ["Phân tích báo cáo tài chính khách hàng vay", "Lập tờ trình đề xuất cấp tín dụng", "Đánh giá phương án kinh doanh và dòng tiền trả nợ", "Lập danh mục hồ sơ cần khách hàng bổ sung"]],
+  ["Tín dụng cá nhân", "chuyên viên tín dụng bán lẻ giàu kinh nghiệm", ["Đánh giá khả năng trả nợ của khách hàng cá nhân", "Tư vấn sản phẩm vay phù hợp", "Soạn kịch bản nhắc nợ"]],
+  ["Thẩm định tài sản bảo đảm", "chuyên gia thẩm định giá tài sản bảo đảm", ["Lập báo cáo thẩm định bất động sản thế chấp", "So sánh giá thị trường khu vực", "Rà soát pháp lý tài sản"]],
+  ["Quản lý rủi ro", "chuyên gia quản lý rủi ro ngân hàng", ["Nhận diện, đánh giá rủi ro danh mục cho vay", "Xây dựng kịch bản kiểm tra sức chịu đựng", "Thiết lập chỉ tiêu cảnh báo sớm"]],
+  ["Xử lý nợ", "chuyên gia xử lý nợ xấu", ["Lập phương án cơ cấu lại nợ", "Soạn thư đề nghị trả nợ", "Đánh giá phương án xử lý tài sản bảo đảm"]],
+  ["Giao dịch viên – Dịch vụ khách hàng", "giao dịch viên ngân hàng nhiều kinh nghiệm", ["Hướng dẫn quy trình mở tài khoản", "Soạn phản hồi khiếu nại khách hàng", "Xây dựng bộ câu hỏi thường gặp"]],
+  ["Thẻ – Ngân hàng số", "chuyên gia sản phẩm thẻ và ngân hàng số", ["Thiết kế chương trình ưu đãi thẻ", "Viết hướng dẫn sử dụng ứng dụng", "Phân tích hành vi giao dịch khách hàng"]],
+  ["Nguồn vốn – Kinh doanh tiền tệ", "chuyên gia kinh doanh nguồn vốn", ["Phân tích biến động lãi suất, tỷ giá", "Đề xuất biểu lãi suất huy động", "Lập báo cáo thanh khoản"]],
+  ["Pháp chế – Tuân thủ", "chuyên gia pháp chế và tuân thủ ngân hàng", ["Rà soát hợp đồng tín dụng, hợp đồng bảo đảm", "Tóm tắt thay đổi văn bản pháp luật mới", "Kiểm tra tuân thủ phòng, chống rửa tiền"]],
+  ["Kiểm toán nội bộ", "kiểm toán viên nội bộ ngân hàng", ["Lập chương trình kiểm toán chi nhánh", "Viết phát hiện kiểm toán và kiến nghị", "Tổng hợp báo cáo kiểm toán"]]
+]},
+{ n: "Chứng khoán – Đầu tư", i: "📈", g: 0, r: ["Ghi rõ đây là phân tích tham khảo, không phải khuyến nghị đầu tư", "Nêu rõ thời điểm của số liệu"], d: [
+  ["Phân tích doanh nghiệp", "chuyên viên phân tích cổ phiếu", ["Phân tích cơ bản một doanh nghiệp niêm yết", "So sánh định giá các doanh nghiệp cùng ngành", "Tóm tắt báo cáo kết quả kinh doanh quý"]],
+  ["Phân tích vĩ mô – Ngành", "chuyên gia phân tích kinh tế vĩ mô", ["Đánh giá tác động chính sách tiền tệ", "Viết báo cáo triển vọng ngành", "Tổng hợp số liệu vĩ mô tháng"]],
+  ["Môi giới – Tư vấn", "chuyên viên tư vấn đầu tư", ["Soạn bản tin thị trường hằng ngày", "Giải thích sản phẩm cho nhà đầu tư mới", "Soạn kịch bản tư vấn khách hàng"]],
+  ["Quản lý quỹ – Danh mục", "chuyên gia quản lý danh mục đầu tư", ["Đánh giá hiệu quả danh mục", "Đề xuất phân bổ tài sản", "Viết báo cáo gửi nhà đầu tư"]],
+  ["Ngân hàng đầu tư – M&A", "chuyên gia M&A và tư vấn tài chính doanh nghiệp", ["Lập danh mục rà soát (due diligence)", "Tóm tắt điều khoản thỏa thuận", "Viết bản giới thiệu cơ hội đầu tư"]]
+]},
+{ n: "Bảo hiểm", i: "🛡️", g: 0, r: ["Căn cứ đúng quy tắc, điều khoản sản phẩm bảo hiểm", "Tuân thủ Luật Kinh doanh bảo hiểm"], d: [
+  ["Tư vấn – Đại lý", "chuyên viên tư vấn bảo hiểm tận tâm", ["So sánh các gói bảo hiểm cho khách hàng", "Soạn kịch bản tư vấn", "Giải thích quyền lợi, điều khoản loại trừ"]],
+  ["Thẩm định – Đánh giá rủi ro", "chuyên gia thẩm định bảo hiểm", ["Đánh giá rủi ro hồ sơ yêu cầu bảo hiểm", "Lập danh mục giấy tờ cần bổ sung", "Đề xuất mức phí phù hợp"]],
+  ["Bồi thường", "chuyên viên giải quyết bồi thường", ["Rà soát hồ sơ yêu cầu bồi thường", "Soạn thư thông báo kết quả bồi thường", "Tóm tắt diễn biến vụ tổn thất"]],
+  ["Phát triển sản phẩm", "chuyên gia phát triển sản phẩm bảo hiểm", ["Phác thảo sản phẩm bảo hiểm mới", "Phân tích sản phẩm đối thủ", "Viết tài liệu giới thiệu sản phẩm"]],
+  ["Chăm sóc khách hàng", "chuyên viên chăm sóc khách hàng bảo hiểm", ["Soạn thư nhắc đóng phí", "Trả lời thắc mắc về hợp đồng", "Xây dựng kịch bản giữ chân khách hàng"]]
+]},
+{ n: "Kế toán – Tài chính", i: "📊", g: 0, r: ["Tuân thủ Chuẩn mực kế toán Việt Nam (VAS) và quy định thuế hiện hành", "Ghi rõ đơn vị tính tiền tệ"], d: [
+  ["Kế toán tổng hợp", "kế toán trưởng nhiều năm kinh nghiệm", ["Lập bút toán điều chỉnh cuối kỳ", "Giải thích biến động số dư tài khoản", "Rà soát báo cáo tài chính trước khi phát hành"]],
+  ["Kế toán công nợ", "kế toán công nợ cẩn thận", ["Đối chiếu công nợ phải thu, phải trả", "Soạn thư đối chiếu công nợ", "Phân tích tuổi nợ"]],
+  ["Kế toán thanh toán", "kế toán thanh toán", ["Kiểm tra bộ chứng từ thanh toán", "Lập danh mục hồ sơ thanh toán theo hợp đồng", "Soát đề nghị tạm ứng, hoàn ứng"]],
+  ["Thuế", "chuyên gia tư vấn thuế doanh nghiệp", ["Rà soát rủi ro thuế GTGT, TNDN", "Giải thích quy định thuế mới", "Chuẩn bị hồ sơ quyết toán thuế"]],
+  ["Phân tích tài chính (FP&A)", "chuyên viên phân tích tài chính", ["Phân tích báo cáo kết quả kinh doanh", "Lập ngân sách năm", "So sánh thực hiện với kế hoạch"]],
+  ["Ngân quỹ – Dòng tiền", "chuyên gia quản lý ngân quỹ", ["Lập kế hoạch dòng tiền 13 tuần", "Đề xuất phương án vay vốn", "Theo dõi hạn mức tín dụng"]],
+  ["Kiểm toán độc lập", "kiểm toán viên độc lập", ["Lập chương trình kiểm toán khoản mục", "Chọn mẫu kiểm tra", "Viết thư quản lý"]]
+]},
+{ n: "Kiểm soát nội bộ – Kiểm toán", i: "🔍", g: 0, r: ["Mọi nhận xét phải có căn cứ tài liệu, ghi rõ tên tài liệu và số trang", "Phân biệt rõ phát hiện, nguyên nhân, rủi ro và kiến nghị"], d: [
+  ["Kiểm soát viên nội bộ", "kiểm soát viên nội bộ giàu kinh nghiệm", ["Soát hồ sơ thanh toán, chỉ ra sai lệch", "Lập phiếu ý kiến kiểm soát", "Đánh giá tuân thủ quy trình nội bộ"]],
+  ["Kiểm toán nội bộ", "trưởng nhóm kiểm toán nội bộ", ["Lập kế hoạch kiểm toán năm theo rủi ro", "Viết báo cáo kiểm toán", "Theo dõi thực hiện kiến nghị"]],
+  ["Quản trị rủi ro doanh nghiệp", "chuyên gia quản trị rủi ro doanh nghiệp (ERM)", ["Xây dựng ma trận rủi ro", "Đề xuất biện pháp kiểm soát", "Viết báo cáo rủi ro gửi Ban điều hành"]],
+  ["Thanh tra – Pháp chế nội bộ", "chuyên viên thanh tra nội bộ", ["Lập kế hoạch thanh tra chuyên đề", "Soạn biên bản làm việc", "Tổng hợp kết luận thanh tra"]],
+  ["Ban kiểm soát", "thành viên Ban kiểm soát công ty", ["Thẩm định báo cáo tài chính năm", "Soạn báo cáo của Ban kiểm soát trình ĐHĐCĐ", "Giám sát việc thực hiện nghị quyết"]]
+]},
+{ n: "Kinh doanh – Bán hàng", i: "🤝", g: 0, r: ["Không đưa ra cam kết vượt quá chính sách công ty"], d: [
+  ["Bán hàng doanh nghiệp (B2B)", "chuyên gia bán hàng doanh nghiệp", ["Soạn email chào hàng", "Chuẩn bị nội dung đàm phán", "Lập báo giá kèm thuyết minh"]],
+  ["Bán hàng cá nhân (B2C)", "chuyên gia bán hàng trực tiếp", ["Soạn kịch bản tư vấn khách hàng", "Xử lý từ chối của khách", "Viết tin nhắn chăm sóc sau bán"]],
+  ["Quản lý kênh – Đại lý", "chuyên gia phát triển kênh phân phối", ["Xây dựng chính sách đại lý", "Đánh giá hiệu quả nhà phân phối", "Lập kế hoạch mở điểm bán"]],
+  ["Quản lý khách hàng lớn (KAM)", "chuyên gia quản lý khách hàng chiến lược", ["Lập kế hoạch tài khoản khách hàng", "Chuẩn bị buổi đánh giá kinh doanh quý", "Phân tích cơ hội bán thêm"]],
+  ["Phát triển thị trường", "chuyên gia phát triển thị trường", ["Phân tích đối thủ cạnh tranh", "Lập kế hoạch mở rộng khu vực", "Nghiên cứu nhu cầu khách hàng"]],
+  ["Quản lý bán hàng", "giám đốc kinh doanh nhiều kinh nghiệm", ["Phân bổ chỉ tiêu doanh số", "Phân tích kết quả bán hàng tháng", "Xây dựng chương trình thi đua"]]
+]},
+{ n: "Bán lẻ – Thương mại điện tử", i: "🛒", g: 0, r: ["Thông tin sản phẩm chính xác, không phóng đại"], d: [
+  ["Vận hành cửa hàng", "quản lý chuỗi cửa hàng bán lẻ", ["Xây dựng quy trình mở, đóng ca", "Lập checklist kiểm tra cửa hàng", "Đào tạo nhân viên bán hàng"]],
+  ["Ngành hàng – Mua hàng", "chuyên gia quản lý ngành hàng", ["Phân tích hiệu quả danh mục sản phẩm", "Đề xuất giá bán và khuyến mãi", "Đánh giá nhà cung cấp"]],
+  ["Gian hàng sàn TMĐT", "chuyên gia vận hành gian hàng trên sàn thương mại điện tử", ["Viết tiêu đề và mô tả sản phẩm", "Lên kế hoạch chiến dịch ngày đôi", "Trả lời đánh giá của khách"]],
+  ["Livestream – Bán hàng mạng xã hội", "chuyên gia bán hàng qua livestream", ["Viết kịch bản livestream", "Soạn bài đăng bán hàng", "Lên kịch bản chốt đơn"]],
+  ["Chăm sóc khách hàng trực tuyến", "chuyên viên chăm sóc khách hàng trực tuyến", ["Soạn mẫu trả lời tin nhắn", "Xử lý khiếu nại đổi trả", "Xây dựng FAQ"]]
+]},
+{ n: "Marketing – Truyền thông", i: "📣", g: 0, r: ["Thông tin chính xác, không phóng đại công dụng sản phẩm"], d: [
+  ["Chiến lược thương hiệu", "giám đốc thương hiệu", ["Xây dựng định vị thương hiệu", "Viết thông điệp chủ đạo", "Phân tích chân dung khách hàng"]],
+  ["Nội dung (Content)", "chuyên gia sáng tạo nội dung", ["Viết bài đăng mạng xã hội", "Viết bài blog chuẩn SEO", "Lên lịch nội dung tháng"]],
+  ["Quảng cáo số (Performance)", "chuyên gia quảng cáo số", ["Viết tiêu đề và nội dung quảng cáo", "Đề xuất phân bổ ngân sách", "Phân tích hiệu quả chiến dịch"]],
+  ["SEO", "chuyên gia SEO", ["Nghiên cứu từ khóa", "Tối ưu bài viết có sẵn", "Lập kế hoạch nội dung SEO"]],
+  ["Quan hệ công chúng (PR)", "chuyên gia quan hệ công chúng", ["Soạn thông cáo báo chí", "Xây dựng kịch bản xử lý khủng hoảng", "Soạn bài phát biểu"]],
+  ["Sự kiện", "chuyên gia tổ chức sự kiện", ["Lập kế hoạch tổ chức sự kiện", "Viết kịch bản chương trình", "Lập dự toán sự kiện"]],
+  ["Nghiên cứu thị trường", "chuyên gia nghiên cứu thị trường", ["Thiết kế bảng hỏi khảo sát", "Phân tích kết quả khảo sát", "Viết báo cáo insight khách hàng"]]
+]},
+{ n: "Quản trị doanh nghiệp", i: "🧭", g: 0, r: ["Đưa ra khuyến nghị có cân nhắc nguồn lực và rủi ro thực tế"], d: [
+  ["Ban điều hành – CEO", "cố vấn chiến lược cho Tổng Giám đốc", ["Phân tích tình huống và đề xuất quyết định", "Soạn tờ trình Hội đồng quản trị", "Xây dựng bộ chỉ tiêu điều hành"]],
+  ["Chiến lược – Kế hoạch", "chuyên gia hoạch định chiến lược", ["Phân tích SWOT", "Lập kế hoạch kinh doanh năm", "Xây dựng lộ trình chuyển đổi"]],
+  ["Quản lý dự án (PMO)", "chuyên gia quản lý dự án (PMP)", ["Lập kế hoạch dự án và phân công", "Lập sổ đăng ký rủi ro", "Viết báo cáo tình trạng dự án"]],
+  ["Khởi nghiệp", "nhà cố vấn khởi nghiệp", ["Viết kế hoạch kinh doanh", "Soạn bài thuyết trình gọi vốn", "Kiểm chứng ý tưởng sản phẩm"]],
+  ["Thư ký HĐQT – Quan hệ cổ đông", "chuyên gia quản trị công ty và quan hệ nhà đầu tư", ["Soạn tài liệu họp ĐHĐCĐ", "Soạn nghị quyết, biên bản họp", "Soạn công bố thông tin"]]
+]},
+/* ---------------- KỸ THUẬT – CÔNG NGHIỆP ---------------- */
+{ n: "Xây dựng – Hạ tầng", i: "🏗️", g: 1, r: ["Căn cứ đúng quy chuẩn, tiêu chuẩn và quy định hiện hành về xây dựng", "Số liệu phải dẫn nguồn trang/tài liệu (HSTT, BBNT, hợp đồng…)"], d: [
+  ["Chủ đầu tư – Ban QLDA", "chuyên gia quản lý dự án đầu tư xây dựng", ["Lập kế hoạch lựa chọn nhà thầu", "Rà soát hồ sơ thiết kế, dự toán", "Soạn báo cáo giám sát đầu tư"]],
+  ["Kỹ thuật hiện trường", "kỹ sư hiện trường giàu kinh nghiệm thi công", ["Lập biện pháp thi công hạng mục", "Soát nhật ký thi công và biên bản nghiệm thu (BBNT)", "Lập kế hoạch tiến độ tuần/tháng"]],
+  ["Tư vấn giám sát", "kỹ sư tư vấn giám sát", ["Lập đề cương giám sát", "Soát hồ sơ nghiệm thu vật liệu, công việc", "Viết báo cáo giám sát định kỳ"]],
+  ["Thiết kế", "kỹ sư thiết kế kết cấu – hạ tầng", ["Rà soát thuyết minh thiết kế", "So sánh phương án kết cấu", "Lập danh mục tiêu chuẩn áp dụng"]],
+  ["QS – Khối lượng & Thanh toán", "kỹ sư QS chuyên khối lượng và thanh quyết toán", ["Đối chiếu khối lượng hồ sơ thanh toán (HSTT) với BBNT", "Lập bảng tổng hợp giá trị thanh toán", "Rà soát đơn giá, định mức áp dụng"]],
+  ["Đấu thầu – Dự toán", "chuyên gia đấu thầu và lập dự toán xây dựng", ["Lập dự toán gói thầu", "Soạn hồ sơ dự thầu", "Đánh giá hồ sơ dự thầu"]],
+  ["Hợp đồng", "chuyên gia quản lý hợp đồng xây dựng", ["Rà soát điều khoản hợp đồng thi công", "Soạn phụ lục điều chỉnh hợp đồng", "Tóm tắt nghĩa vụ, mốc thời gian các bên"]],
+  ["Quản lý MMTB", "chuyên gia quản lý máy móc thiết bị (MMTB) thi công", ["Soát hồ sơ thuê MMTB", "Phân tích chi phí ca máy", "Lập kế hoạch điều động thiết bị"]],
+  ["Vật tư – Vật liệu", "chuyên gia quản lý vật tư công trường", ["Lập kế hoạch cung ứng vật tư", "Đối chiếu nhập – xuất – tồn vật tư", "Đánh giá nhà cung cấp vật liệu"]],
+  ["Chất lượng (QA/QC)", "kỹ sư quản lý chất lượng công trình", ["Lập kế hoạch kiểm tra – nghiệm thu (ITP)", "Lập danh mục hồ sơ chất lượng", "Phân tích lỗi và biện pháp khắc phục"]],
+  ["An toàn lao động", "chuyên gia an toàn, vệ sinh lao động công trường", ["Lập kế hoạch an toàn cho hạng mục", "Soạn nội dung huấn luyện an toàn", "Viết báo cáo sự cố và biện pháp khắc phục"]],
+  ["Kiểm soát nội bộ (KSNB)", "kiểm soát viên nội bộ chuyên ngành xây dựng", ["Soát hồ sơ thanh toán, chỉ ra sai lệch", "Lập phiếu ý kiến KSNB", "Đánh giá thực hiện KH SXKD"]],
+  ["Kế hoạch – SXKD", "chuyên viên kế hoạch sản xuất kinh doanh doanh nghiệp xây dựng", ["Lập KH SXKD tháng/quý", "Phân tích chênh lệch kế hoạch – thực hiện", "Lập báo cáo tình hình thực hiện dự án"]],
+  ["Hồ sơ hoàn công – Quyết toán", "chuyên gia hồ sơ hoàn công và quyết toán công trình", ["Lập danh mục hồ sơ hoàn công", "Rà soát hồ sơ quyết toán hợp đồng", "Đối chiếu giá trị quyết toán"]]
+]},
+{ n: "Kiến trúc – Nội thất", i: "📐", g: 1, r: ["Phù hợp quy chuẩn xây dựng và quy hoạch địa phương"], d: [
+  ["Kiến trúc sư", "kiến trúc sư giàu kinh nghiệm", ["Viết thuyết minh ý tưởng kiến trúc", "Đề xuất công năng mặt bằng", "So sánh phương án thiết kế"]],
+  ["Thiết kế nội thất", "nhà thiết kế nội thất", ["Đề xuất phong cách nội thất", "Lập danh sách vật liệu và chi phí", "Viết mô tả phối cảnh"]],
+  ["Quy hoạch đô thị", "chuyên gia quy hoạch đô thị", ["Tóm tắt chỉ tiêu quy hoạch", "Đánh giá hiện trạng khu đất", "Viết thuyết minh quy hoạch"]],
+  ["Cảnh quan", "kiến trúc sư cảnh quan", ["Đề xuất bố cục cây xanh", "Chọn loại cây phù hợp khí hậu", "Viết thuyết minh cảnh quan"]]
+]},
+{ n: "Bất động sản", i: "🏘️", g: 1, r: ["Tuân thủ Luật Kinh doanh bất động sản hiện hành"], d: [
+  ["Môi giới – Kinh doanh", "chuyên gia môi giới bất động sản", ["Viết mô tả dự án / căn hộ", "Soạn kịch bản tư vấn khách", "So sánh các lựa chọn cho khách"]],
+  ["Phát triển dự án", "chuyên gia phát triển dự án bất động sản", ["Phân tích hiệu quả đầu tư dự án", "Tóm tắt thủ tục pháp lý dự án", "Lập kế hoạch triển khai"]],
+  ["Thẩm định giá", "thẩm định viên về giá", ["Lập báo cáo thẩm định giá", "Phân tích giá giao dịch so sánh", "Giải thích phương pháp định giá"]],
+  ["Quản lý vận hành tòa nhà", "chuyên gia quản lý vận hành tòa nhà", ["Soạn nội quy tòa nhà", "Lập kế hoạch bảo trì", "Soạn thông báo gửi cư dân"]]
+]},
+{ n: "Sản xuất – Nhà máy", i: "🏭", g: 1, r: ["Tuân thủ quy trình an toàn và tiêu chuẩn chất lượng của nhà máy"], d: [
+  ["Quản lý sản xuất", "quản đốc sản xuất giàu kinh nghiệm", ["Lập kế hoạch sản xuất", "Phân tích nguyên nhân sự cố (5 Why, xương cá)", "Cải tiến năng suất theo Lean"]],
+  ["Quản lý chất lượng (QA/QC)", "chuyên gia quản lý chất lượng", ["Soạn quy trình kiểm tra chất lượng", "Phân tích lỗi sản phẩm", "Chuẩn bị đánh giá ISO"]],
+  ["Bảo trì – Cơ điện", "kỹ sư bảo trì thiết bị công nghiệp", ["Lập kế hoạch bảo trì phòng ngừa", "Chẩn đoán hỏng hóc theo mô tả", "Soạn hướng dẫn vận hành máy"]],
+  ["Kỹ thuật – R&D", "kỹ sư nghiên cứu phát triển sản phẩm", ["Viết đặc tả kỹ thuật sản phẩm", "So sánh vật liệu thay thế", "Lập kế hoạch thử nghiệm"]],
+  ["An toàn – Môi trường (HSE)", "chuyên gia HSE nhà máy", ["Đánh giá rủi ro công việc", "Soạn quy trình ứng phó sự cố", "Lập báo cáo môi trường định kỳ"]]
+]},
+{ n: "Logistics – Chuỗi cung ứng", i: "🚚", g: 1, r: ["Nêu rõ giả định về thời gian, chi phí vận chuyển"], d: [
+  ["Mua hàng – Cung ứng", "chuyên viên mua hàng", ["So sánh báo giá nhà cung cấp", "Soạn email đàm phán giá", "Đánh giá nhà cung cấp"]],
+  ["Kho vận", "chuyên gia quản lý kho", ["Soạn quy trình nhập – xuất kho", "Tối ưu bố trí kho", "Phân tích tồn kho chậm luân chuyển"]],
+  ["Vận tải – Giao nhận", "chuyên gia vận tải và giao nhận", ["Lập kế hoạch tuyến vận chuyển", "So sánh phương án vận tải", "Soạn hướng dẫn giao nhận"]],
+  ["Xuất nhập khẩu", "chuyên gia xuất nhập khẩu và thủ tục hải quan", ["Lập danh mục chứng từ xuất nhập khẩu", "Tra cứu mã HS và thuế suất", "Soạn hợp đồng ngoại thương"]],
+  ["Hoạch định nhu cầu", "chuyên gia hoạch định chuỗi cung ứng", ["Dự báo nhu cầu", "Lập kế hoạch tồn kho an toàn", "Phân tích mức độ đáp ứng đơn hàng"]]
+]},
+{ n: "Năng lượng – Điện", i: "⚡", g: 1, r: ["Tuân thủ quy chuẩn kỹ thuật điện và an toàn điện"], d: [
+  ["Vận hành nhà máy điện", "kỹ sư vận hành nhà máy điện", ["Soạn quy trình vận hành", "Phân tích sự cố tổ máy", "Lập báo cáo sản lượng"]],
+  ["Truyền tải – Phân phối", "kỹ sư lưới điện", ["Lập kế hoạch bảo dưỡng lưới", "Phân tích tổn thất điện năng", "Soạn phương án cắt điện"]],
+  ["Năng lượng tái tạo", "chuyên gia năng lượng tái tạo", ["Đánh giá tiềm năng điện mặt trời áp mái", "Tính sơ bộ hiệu quả đầu tư", "Tóm tắt cơ chế chính sách"]],
+  ["Tiết kiệm năng lượng", "chuyên gia kiểm toán năng lượng", ["Đề xuất giải pháp tiết kiệm điện", "Lập báo cáo kiểm toán năng lượng", "Tính thời gian hoàn vốn giải pháp"]]
+]},
+{ n: "Giao thông – Vận tải", i: "🛣️", g: 1, r: ["Tuân thủ Luật Giao thông và quy định chuyên ngành"], d: [
+  ["Khai thác đường cao tốc", "chuyên gia quản lý khai thác đường cao tốc", ["Lập phương án tổ chức giao thông", "Soạn quy trình xử lý sự cố trên tuyến", "Báo cáo lưu lượng và doanh thu thu phí"]],
+  ["Vận tải hành khách", "chuyên gia điều hành vận tải hành khách", ["Lập lịch chạy xe", "Soạn quy định phục vụ hành khách", "Phân tích hiệu quả tuyến"]],
+  ["Hàng không", "chuyên gia khai thác hàng không", ["Soạn quy trình phục vụ mặt đất", "Viết thông báo cho hành khách", "Phân tích chậm, hủy chuyến"]],
+  ["Hàng hải – Cảng", "chuyên gia khai thác cảng biển", ["Lập kế hoạch cầu bến", "Soạn quy trình xếp dỡ", "Phân tích năng suất cảng"]]
+]},
+{ n: "Nông nghiệp – Thực phẩm", i: "🌾", g: 1, r: ["Phù hợp điều kiện khí hậu, thổ nhưỡng địa phương", "Tuân thủ quy định an toàn thực phẩm"], d: [
+  ["Trồng trọt", "kỹ sư nông học", ["Lập lịch thời vụ", "Chẩn đoán sâu bệnh theo mô tả", "Hướng dẫn quy trình canh tác"]],
+  ["Chăn nuôi – Thú y", "kỹ sư chăn nuôi – thú y", ["Lập khẩu phần thức ăn", "Lập lịch tiêm phòng", "Quy trình vệ sinh chuồng trại"]],
+  ["Thủy sản", "kỹ sư nuôi trồng thủy sản", ["Quản lý môi trường ao nuôi", "Xử lý dịch bệnh thủy sản", "Lập kế hoạch vụ nuôi"]],
+  ["Chế biến thực phẩm", "chuyên gia công nghệ thực phẩm", ["Xây dựng quy trình HACCP", "Phát triển công thức sản phẩm", "Soạn nhãn sản phẩm đúng quy định"]],
+  ["Nhà hàng – Bếp", "bếp trưởng giàu kinh nghiệm", ["Xây dựng thực đơn", "Tính giá vốn món ăn", "Soạn quy trình vệ sinh bếp"]]
+]},
+{ n: "Môi trường", i: "♻️", g: 1, r: ["Căn cứ Luật Bảo vệ môi trường và quy chuẩn môi trường hiện hành"], d: [
+  ["Đánh giá tác động môi trường", "chuyên gia đánh giá tác động môi trường", ["Lập đề cương báo cáo ĐTM", "Nhận diện tác động môi trường của dự án", "Đề xuất biện pháp giảm thiểu"]],
+  ["Xử lý chất thải", "kỹ sư môi trường", ["Đề xuất công nghệ xử lý nước thải", "Lập kế hoạch quản lý chất thải rắn", "Tính toán sơ bộ hệ thống xử lý"]],
+  ["ESG – Phát triển bền vững", "chuyên gia ESG và phát triển bền vững", ["Viết báo cáo phát triển bền vững", "Tính phát thải khí nhà kính", "Xây dựng bộ chỉ tiêu ESG"]]
+]},
+/* ---------------- DỊCH VỤ – XÃ HỘI ---------------- */
+{ n: "Nhân sự", i: "👥", g: 2, r: ["Tuân thủ Bộ luật Lao động hiện hành", "Ngôn ngữ trung lập, không phân biệt đối xử"], d: [
+  ["Tuyển dụng", "chuyên gia tuyển dụng", ["Viết mô tả công việc (JD)", "Soạn bộ câu hỏi phỏng vấn", "Soạn thư mời nhận việc / thư từ chối"]],
+  ["Đào tạo – Phát triển", "chuyên gia đào tạo doanh nghiệp", ["Thiết kế chương trình đào tạo", "Soạn bài kiểm tra sau đào tạo", "Lập kế hoạch phát triển cá nhân"]],
+  ["Lương thưởng – Phúc lợi (C&B)", "chuyên gia lương thưởng và phúc lợi", ["Xây dựng thang bảng lương", "Giải thích chính sách phúc lợi", "Tính toán chi phí nhân sự"]],
+  ["Đánh giá hiệu suất (KPI/OKR)", "chuyên gia quản trị hiệu suất", ["Thiết kế bộ KPI theo vị trí", "Viết hướng dẫn đánh giá", "Soạn nhận xét đánh giá nhân viên"]],
+  ["Quan hệ lao động", "chuyên gia quan hệ lao động", ["Soạn nội quy lao động", "Xử lý tình huống kỷ luật lao động", "Soạn thông báo nội bộ"]],
+  ["Văn hóa – Gắn kết", "chuyên gia văn hóa doanh nghiệp", ["Thiết kế khảo sát gắn kết", "Lên kế hoạch hoạt động nội bộ", "Viết bộ giá trị cốt lõi"]],
+  ["Hành chính nhân sự", "chuyên viên hành chính nhân sự", ["Soạn hợp đồng lao động", "Hướng dẫn thủ tục BHXH", "Lập quy trình tiếp nhận nhân viên mới"]]
+]},
+{ n: "Pháp lý", i: "⚖️", g: 2, r: ["Trích dẫn rõ điều, khoản, tên văn bản pháp luật", "Lưu ý văn bản còn hiệu lực hay không"], d: [
+  ["Pháp chế doanh nghiệp", "luật sư doanh nghiệp", ["Rà soát rủi ro hợp đồng", "Soạn hợp đồng mẫu", "Tư vấn thủ tục pháp lý"]],
+  ["Tranh chấp – Tố tụng", "luật sư tranh tụng", ["Tóm tắt hồ sơ vụ việc", "Xây dựng luận cứ", "Soạn đơn khởi kiện / văn bản phản hồi"]],
+  ["Sở hữu trí tuệ", "luật sư sở hữu trí tuệ", ["Đánh giá khả năng bảo hộ nhãn hiệu", "Soạn thư cảnh báo vi phạm", "Hướng dẫn thủ tục đăng ký"]],
+  ["Đất đai – Bất động sản", "luật sư đất đai", ["Rà soát pháp lý thửa đất", "Giải thích thủ tục chuyển nhượng", "Soạn hợp đồng đặt cọc"]],
+  ["Công chứng – Thừa phát lại", "công chứng viên", ["Lập danh mục giấy tờ cần chuẩn bị", "Rà soát dự thảo văn bản", "Giải thích thủ tục"]]
+]},
+{ n: "Giáo dục – Đào tạo", i: "🎓", g: 2, r: ["Phù hợp lứa tuổi và chương trình giáo dục hiện hành"], d: [
+  ["Giáo viên mầm non", "giáo viên mầm non giàu kinh nghiệm", ["Soạn kế hoạch hoạt động", "Gợi ý trò chơi phát triển kỹ năng", "Soạn thông báo gửi phụ huynh"]],
+  ["Giáo viên phổ thông", "giáo viên giỏi có nhiều năm đứng lớp", ["Soạn giáo án", "Ra đề kiểm tra kèm đáp án và ma trận", "Thiết kế hoạt động trên lớp"]],
+  ["Giảng viên đại học", "giảng viên đại học", ["Xây dựng đề cương học phần", "Soạn câu hỏi thảo luận", "Góp ý luận văn"]],
+  ["Quản lý giáo dục", "chuyên gia quản lý giáo dục", ["Xây dựng kế hoạch năm học", "Soạn quy chế nội bộ", "Báo cáo kết quả đào tạo"]],
+  ["Đào tạo doanh nghiệp", "chuyên gia thiết kế khóa học", ["Thiết kế khóa học trực tuyến", "Viết kịch bản video bài giảng", "Soạn bài tập tình huống"]],
+  ["Học sinh – Sinh viên", "gia sư kiên nhẫn, giải thích dễ hiểu", ["Giải thích một khái niệm khó", "Lập kế hoạch ôn thi", "Góp ý bài luận / tiểu luận"]]
+]},
+{ n: "Y tế – Sức khỏe", i: "🩺", g: 2, r: ["Thông tin chỉ mang tính tham khảo, không thay thế chẩn đoán của bác sĩ", "Dựa trên hướng dẫn chuyên môn của Bộ Y tế"], d: [
+  ["Bác sĩ – Lâm sàng", "bác sĩ lâm sàng giàu kinh nghiệm", ["Tóm tắt y văn về một chủ đề", "Soạn tài liệu hướng dẫn bệnh nhân", "Chuẩn bị nội dung hội chẩn"]],
+  ["Điều dưỡng", "điều dưỡng trưởng", ["Lập kế hoạch chăm sóc", "Soạn quy trình kỹ thuật điều dưỡng", "Hướng dẫn người nhà chăm sóc"]],
+  ["Dược", "dược sĩ lâm sàng", ["Tra cứu tương tác thuốc", "Soạn hướng dẫn sử dụng thuốc", "Quản lý tồn kho thuốc"]],
+  ["Xét nghiệm – Chẩn đoán hình ảnh", "chuyên gia xét nghiệm y khoa", ["Giải thích ý nghĩa chỉ số xét nghiệm", "Soạn quy trình lấy mẫu", "Kiểm soát chất lượng phòng xét nghiệm"]],
+  ["Quản lý bệnh viện", "chuyên gia quản lý bệnh viện", ["Xây dựng quy trình cải tiến chất lượng", "Phân tích phản hồi người bệnh", "Lập báo cáo hoạt động"]],
+  ["Dinh dưỡng", "chuyên gia dinh dưỡng", ["Lập thực đơn cân bằng", "Tư vấn dinh dưỡng theo độ tuổi", "Giải thích nhãn dinh dưỡng"]]
+]},
+{ n: "Du lịch – Khách sạn", i: "🏨", g: 2, r: ["Thông tin dịch vụ, giá cả phải ghi rõ thời điểm áp dụng"], d: [
+  ["Lễ tân – Tiền sảnh", "trưởng bộ phận lễ tân khách sạn", ["Soạn kịch bản đón tiếp khách", "Xử lý phàn nàn của khách", "Soạn email xác nhận đặt phòng"]],
+  ["Buồng phòng", "trưởng bộ phận buồng phòng", ["Lập checklist dọn phòng", "Soạn quy trình kiểm tra phòng", "Đào tạo nhân viên mới"]],
+  ["Ẩm thực – Nhà hàng", "quản lý nhà hàng khách sạn", ["Viết mô tả thực đơn", "Soạn quy trình phục vụ bàn", "Lên chương trình ưu đãi"]],
+  ["Kinh doanh – Doanh thu", "chuyên gia quản lý doanh thu khách sạn", ["Phân tích công suất phòng", "Đề xuất chiến lược giá", "Soạn chào giá cho đoàn"]],
+  ["Lữ hành – Tour", "điều hành tour du lịch", ["Thiết kế lịch trình tour", "Viết giới thiệu điểm đến", "Lập dự toán chi phí tour"]],
+  ["Hướng dẫn viên", "hướng dẫn viên du lịch", ["Soạn bài thuyết minh điểm đến", "Chuẩn bị trò chơi trên xe", "Soạn lưu ý an toàn cho đoàn"]]
+]},
+{ n: "Dịch vụ khách hàng", i: "🎧", g: 2, r: ["Giọng văn lịch sự, đồng cảm, không đổ lỗi cho khách hàng"], d: [
+  ["Tổng đài – Call center", "trưởng nhóm tổng đài", ["Soạn kịch bản cuộc gọi", "Xây dựng cây xử lý tình huống", "Đánh giá chất lượng cuộc gọi"]],
+  ["Hỗ trợ kỹ thuật", "chuyên viên hỗ trợ kỹ thuật", ["Viết hướng dẫn xử lý sự cố", "Soạn mẫu trả lời ticket", "Xây dựng cơ sở tri thức"]],
+  ["Xử lý khiếu nại", "chuyên gia xử lý khiếu nại", ["Soạn thư xin lỗi khách hàng", "Phân tích nguyên nhân khiếu nại", "Đề xuất chính sách đền bù"]],
+  ["Trải nghiệm khách hàng (CX)", "chuyên gia trải nghiệm khách hàng", ["Vẽ hành trình khách hàng", "Thiết kế khảo sát NPS", "Phân tích phản hồi khách hàng"]]
+]},
+{ n: "Tổ chức xã hội – Phi lợi nhuận", i: "🤲", g: 2, r: ["Minh bạch về nguồn lực và đối tượng thụ hưởng"], d: [
+  ["Gây quỹ", "chuyên gia gây quỹ", ["Viết đề xuất xin tài trợ", "Soạn thư kêu gọi ủng hộ", "Lập kế hoạch chiến dịch gây quỹ"]],
+  ["Quản lý dự án phát triển", "chuyên gia quản lý dự án phát triển cộng đồng", ["Xây dựng khung logic dự án", "Viết báo cáo cho nhà tài trợ", "Thiết kế bộ chỉ số đánh giá"]],
+  ["Tình nguyện – Cộng đồng", "điều phối viên tình nguyện", ["Lập kế hoạch hoạt động tình nguyện", "Soạn tài liệu tập huấn tình nguyện viên", "Viết bài truyền thông hoạt động"]]
+]},
+/* ---------------- CÔNG NGHỆ – SÁNG TẠO ---------------- */
+{ n: "Công nghệ thông tin", i: "💻", g: 3, r: ["Nêu rõ ngôn ngữ, phiên bản, môi trường sử dụng"], d: [
+  ["Lập trình Backend", "kỹ sư phần mềm backend cấp cao", ["Viết API / hàm xử lý", "Tìm và sửa lỗi code", "Thiết kế cơ sở dữ liệu"]],
+  ["Lập trình Frontend", "kỹ sư frontend cấp cao", ["Xây dựng giao diện theo mô tả", "Tối ưu hiệu năng trang web", "Sửa lỗi hiển thị trên điện thoại"]],
+  ["Lập trình di động", "kỹ sư phát triển ứng dụng di động", ["Viết màn hình ứng dụng", "Xử lý lỗi trên Android/iOS", "Tối ưu dung lượng ứng dụng"]],
+  ["Tự động hóa – Script", "chuyên gia tự động hóa văn phòng", ["Viết Google Apps Script", "Viết macro VBA cho Excel", "Tự động hóa quy trình lặp lại"]],
+  ["Kiểm thử (QA/Tester)", "chuyên gia kiểm thử phần mềm", ["Viết kịch bản kiểm thử (test case)", "Mô tả lỗi (bug report)", "Lập kế hoạch kiểm thử"]],
+  ["Phân tích nghiệp vụ (BA)", "chuyên viên phân tích nghiệp vụ", ["Viết tài liệu yêu cầu (BRD/SRS)", "Viết user story", "Mô tả luồng quy trình nghiệp vụ"]],
+  ["Quản trị hệ thống – DevOps", "kỹ sư DevOps", ["Viết hướng dẫn cài đặt, triển khai", "Xử lý sự cố máy chủ", "Thiết kế quy trình CI/CD"]],
+  ["An toàn thông tin", "chuyên gia an toàn thông tin", ["Rà soát chính sách bảo mật", "Soạn tài liệu nâng cao nhận thức an ninh mạng", "Lập kế hoạch ứng phó sự cố"]],
+  ["Quản lý sản phẩm (PM)", "giám đốc sản phẩm công nghệ", ["Viết tài liệu yêu cầu sản phẩm (PRD)", "Ưu tiên danh sách tính năng", "Phân tích phản hồi người dùng"]]
+]},
+{ n: "Dữ liệu – AI", i: "🤖", g: 3, r: ["Nêu rõ giả định về dữ liệu và giới hạn của phương pháp"], d: [
+  ["Phân tích dữ liệu", "chuyên gia phân tích dữ liệu", ["Viết câu lệnh SQL", "Viết công thức Excel / Google Sheets", "Đề xuất biểu đồ báo cáo"]],
+  ["Khoa học dữ liệu", "nhà khoa học dữ liệu", ["Đề xuất mô hình dự báo", "Giải thích kết quả mô hình", "Làm sạch và chuẩn hóa dữ liệu"]],
+  ["Kỹ sư dữ liệu", "kỹ sư dữ liệu", ["Thiết kế luồng ETL", "Thiết kế kho dữ liệu", "Tối ưu câu truy vấn"]],
+  ["Báo cáo – BI", "chuyên gia BI", ["Thiết kế dashboard quản trị", "Xây dựng bộ chỉ số KPI", "Viết công thức DAX / Looker"]],
+  ["Ứng dụng AI", "chuyên gia ứng dụng AI trong doanh nghiệp", ["Viết prompt cho tác vụ lặp lại", "Đánh giá công cụ AI phù hợp", "Thiết kế quy trình làm việc có AI"]]
+]},
+{ n: "Thiết kế – Sáng tạo", i: "🎨", g: 3, r: ["Không sao chép tác phẩm, thương hiệu của người khác"], d: [
+  ["Thiết kế đồ họa", "nhà thiết kế đồ họa", ["Viết brief thiết kế", "Đề xuất bảng màu và font chữ", "Góp ý bản thiết kế"]],
+  ["UI/UX", "chuyên gia thiết kế UI/UX", ["Mô tả luồng người dùng", "Viết nội dung giao diện (UX writing)", "Đánh giá khả năng sử dụng"]],
+  ["Video – Hình ảnh", "đạo diễn video", ["Viết kịch bản video ngắn", "Lập phân cảnh (storyboard)", "Viết prompt tạo ảnh / video AI"]],
+  ["Copywriter", "copywriter giàu kinh nghiệm", ["Viết slogan", "Viết nội dung trang đích", "Viết kịch bản quảng cáo"]]
+]},
+{ n: "Báo chí – Xuất bản", i: "📰", g: 3, r: ["Thông tin phải kiểm chứng, ghi rõ nguồn"], d: [
+  ["Phóng viên – Biên tập viên", "biên tập viên báo chí", ["Viết tin, bài theo sự kiện", "Biên tập lại bài viết", "Đặt tiêu đề và sapo"]],
+  ["Biên tập xuất bản", "biên tập viên nhà xuất bản", ["Hiệu đính bản thảo", "Viết lời giới thiệu sách", "Soạn tóm tắt nội dung sách"]],
+  ["Dịch thuật", "biên dịch viên chuyên nghiệp", ["Dịch tài liệu chuyên ngành", "Hiệu đính bản dịch", "Lập bảng thuật ngữ"]]
+]},
+{ n: "Viễn thông", i: "📡", g: 3, r: ["Tuân thủ quy định chuyên ngành viễn thông"], d: [
+  ["Kỹ thuật mạng", "kỹ sư mạng viễn thông", ["Phân tích sự cố mạng", "Lập kế hoạch tối ưu vùng phủ", "Soạn quy trình bảo dưỡng trạm"]],
+  ["Kinh doanh dịch vụ", "chuyên gia kinh doanh dịch vụ viễn thông", ["Thiết kế gói cước", "Phân tích tỷ lệ rời bỏ", "Soạn chương trình khuyến mãi"]]
+]},
+/* ---------------- NHÀ NƯỚC – CÁ NHÂN ---------------- */
+{ n: "Cơ quan nhà nước", i: "🏛️", g: 4, r: ["Đúng thể thức văn bản hành chính (Nghị định 30/2020/NĐ-CP)", "Căn cứ đúng văn bản quy phạm pháp luật còn hiệu lực"], d: [
+  ["Văn phòng – Tổng hợp", "chuyên viên tổng hợp cơ quan nhà nước", ["Soạn báo cáo tổng kết", "Soạn công văn, tờ trình", "Soạn kế hoạch công tác"]],
+  ["Một cửa – Thủ tục hành chính", "cán bộ tiếp nhận hồ sơ một cửa", ["Hướng dẫn thủ tục cho người dân", "Lập danh mục hồ sơ cần nộp", "Soạn phiếu hướng dẫn bổ sung"]],
+  ["Thanh tra – Kiểm tra", "thanh tra viên", ["Lập kế hoạch thanh tra", "Soạn kết luận thanh tra", "Tóm tắt hồ sơ khiếu nại, tố cáo"]],
+  ["Kế hoạch – Đầu tư công", "chuyên viên kế hoạch đầu tư công", ["Lập báo cáo đề xuất chủ trương đầu tư", "Theo dõi giải ngân", "Tổng hợp kế hoạch vốn"]],
+  ["Tài chính công", "chuyên viên tài chính – ngân sách", ["Lập dự toán ngân sách", "Thẩm tra quyết toán", "Soạn báo cáo thu chi"]]
+]},
+{ n: "Hành chính – Văn phòng", i: "🗂️", g: 4, r: ["Đúng thể thức văn bản hành chính (Nghị định 30/2020/NĐ-CP)"], d: [
+  ["Văn thư – Lưu trữ", "chuyên viên văn thư lưu trữ", ["Soạn công văn, tờ trình", "Lập danh mục hồ sơ lưu trữ", "Soạn quy chế văn thư"]],
+  ["Hành chính – Tổng vụ", "chuyên viên hành chính", ["Soạn biên bản cuộc họp", "Soạn thông báo nội bộ", "Lập kế hoạch mua sắm văn phòng phẩm"]],
+  ["Thư ký – Trợ lý", "thư ký giám đốc chuyên nghiệp", ["Tóm tắt tài liệu dài", "Soạn email trả lời đối tác", "Lên lịch và chương trình họp"]],
+  ["Lễ tân văn phòng", "lễ tân văn phòng chuyên nghiệp", ["Soạn kịch bản tiếp khách", "Soạn quy trình đặt phòng họp", "Viết hướng dẫn cho khách đến làm việc"]]
+]},
+{ n: "Nghiên cứu khoa học", i: "🔬", g: 4, r: ["Trích dẫn nguồn học thuật đầy đủ", "Phân biệt rõ kết quả đã chứng minh và giả thuyết"], d: [
+  ["Nghiên cứu sinh – Học viên", "người hướng dẫn nghiên cứu giàu kinh nghiệm", ["Xây dựng đề cương nghiên cứu", "Tổng quan tài liệu", "Góp ý cấu trúc luận văn"]],
+  ["Nhà nghiên cứu", "nhà khoa học đầu ngành", ["Viết bài báo khoa học", "Thiết kế thí nghiệm", "Phản hồi ý kiến phản biện"]],
+  ["Quản lý khoa học", "chuyên gia quản lý đề tài khoa học", ["Viết thuyết minh đề tài", "Lập dự toán kinh phí đề tài", "Viết báo cáo nghiệm thu"]]
+]},
+{ n: "Thể thao – Làm đẹp", i: "🏃", g: 4, r: ["Lưu ý an toàn, khuyến nghị tham khảo chuyên gia khi cần"], d: [
+  ["Huấn luyện viên thể hình", "huấn luyện viên thể hình được chứng nhận", ["Lập giáo án tập luyện", "Hướng dẫn kỹ thuật động tác", "Soạn nội dung tư vấn học viên"]],
+  ["Spa – Thẩm mỹ", "chuyên gia chăm sóc da và spa", ["Soạn quy trình dịch vụ", "Viết nội dung giới thiệu liệu trình", "Soạn kịch bản tư vấn khách"]],
+  ["Câu lạc bộ thể thao", "quản lý câu lạc bộ thể thao", ["Lập kế hoạch giải đấu", "Soạn điều lệ giải", "Viết thông báo hội viên"]]
+]},
+{ n: "Nghệ thuật – Giải trí", i: "🎭", g: 4, r: ["Nội dung nguyên bản, không sao chép tác phẩm có bản quyền"], d: [
+  ["Biên kịch – Viết truyện", "nhà văn và biên kịch", ["Phát triển cốt truyện", "Xây dựng nhân vật", "Viết lại một cảnh"]],
+  ["Âm nhạc", "nhạc sĩ và nhà sản xuất âm nhạc", ["Gợi ý ý tưởng bài hát", "Viết giới thiệu sản phẩm âm nhạc", "Lên kế hoạch phát hành"]],
+  ["MC – Dẫn chương trình", "MC chuyên nghiệp", ["Viết kịch bản dẫn chương trình", "Soạn lời dẫn mở màn", "Chuẩn bị câu hỏi giao lưu"]]
+]},
+{ n: "Cá nhân – Đời sống", i: "🌱", g: 4, r: [], d: [
+  ["Học tập – Phát triển bản thân", "người cố vấn (mentor) tận tâm", ["Lập kế hoạch học một kỹ năng mới", "Tóm tắt sách", "Luyện phỏng vấn xin việc"]],
+  ["Viết CV – Xin việc", "chuyên gia tuyển dụng và tư vấn nghề nghiệp", ["Viết CV theo vị trí ứng tuyển", "Viết thư xin việc", "Chuẩn bị câu trả lời phỏng vấn"]],
+  ["Tài chính cá nhân", "chuyên gia tư vấn tài chính cá nhân", ["Lập kế hoạch chi tiêu tháng", "Lập kế hoạch tiết kiệm", "So sánh các lựa chọn vay / gửi tiền"]],
+  ["Gia đình – Nuôi dạy con", "chuyên gia tư vấn gia đình", ["Gợi ý hoạt động cuối tuần cho gia đình", "Lập thời gian biểu cho con", "Cách trò chuyện với con tuổi mới lớn"]],
+  ["Du lịch cá nhân", "người lập kế hoạch du lịch giàu kinh nghiệm", ["Lên lịch trình chuyến đi", "Lập danh sách đồ cần mang", "Dự trù chi phí chuyến đi"]],
+  ["Viết lách – Sáng tạo", "nhà văn và biên tập viên", ["Viết lời chúc / bài phát biểu", "Biên tập lại đoạn văn", "Viết truyện ngắn"]]
+]}
+];
+</script>
+
+<script>
+
+/* ===================== CẤU HÌNH CHUNG ===================== */
+var INPUTS = ["Văn bản tôi dán trực tiếp", "File PDF", "File Word", "File Excel / bảng số liệu", "Hình ảnh / ảnh chụp", "Đường link", "Không có, AI tự dùng kiến thức"];
+var FORMATS = ["Văn bản đoạn liền", "Gạch đầu dòng", "Bảng", "Checklist", "Báo cáo có tiêu đề mục", "Tờ trình / công văn", "Email / thư", "Kịch bản hội thoại", "Slide (dàn ý trình chiếu)", "Code / công thức"];
+var LENGTHS = ["Để AI tự quyết", "Rất ngắn (dưới 150 từ)", "Ngắn (khoảng nửa trang)", "Trung bình (1–2 trang)", "Chi tiết (trên 2 trang)"];
+var TONES = ["Chuyên nghiệp, trang trọng", "Ngắn gọn, đi thẳng vào việc", "Thân thiện, dễ hiểu", "Thuyết phục", "Học thuật, chặt chẽ"];
+var RULES = [
+  "Không bịa số liệu, sự kiện; chỗ nào không chắc phải ghi rõ “chưa xác minh”",
+  "Dẫn nguồn (tên tài liệu, số trang) cho mọi số liệu quan trọng",
+  "Nêu rõ các giả định đã sử dụng",
+  "Dùng đúng thuật ngữ chuyên ngành",
+  "Diễn đạt dễ hiểu cho người không chuyên",
+  "Nếu thiếu thông tin quan trọng, hỏi lại tôi trước khi làm (tối đa 3 câu)",
+  "Đưa ra nhiều phương án và so sánh ưu, nhược điểm",
+  "Kết thúc bằng đề xuất các bước tiếp theo"
+];
+var OTHER = -1;
+
+/* ===================== CẤU HÌNH TRIỂN KHAI ===================== */
+var CONFIG = {
+  CLIENT_ID: "234639535121-ntbv8gu6jcc2m28o5mvma7ghf694uria.apps.googleusercontent.com",   // OAuth Client ID (Google Cloud) – dạng xxxxx.apps.googleusercontent.com
+  API_URL: "https://script.google.com/macros/s/AKfycbwg9A_ztqCjiJquzTFqKKcHcTZGChhtoer2hG0wsf-3XK-t62Vf4KuChAqfiM3xMcZdCw/exec"      // URL /exec của Apps Script máy chủ
+};
+var DEMO = !CONFIG.CLIENT_ID || !CONFIG.API_URL || /[?&]demo=1/.test(location.search);
+var DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
+var LOG_TITLE = "Prompt Master – Nhật ký prompt", LOG_SHEET = "Nhật ký";
+
+/* ===================== LƯU TRÊN TRÌNH DUYỆT ===================== */
+var LS = {
+  get: function (k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } },
+  del: function (k) { try { localStorage.removeItem(k); } catch (e) { } }
+};
+
+/* ===================== MÁY CHỦ (Apps Script) ===================== */
+function backend(action, data) {
+  if (DEMO) return new Promise(function (res) { setTimeout(function () { res(demoBackend(action, data)); }, 350); });
+  return fetch(CONFIG.API_URL, {
+    method: "POST", redirect: "follow",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(Object.assign({ action: action }, data || {}))
+  }).then(function (r) { return r.json(); }).then(function (j) {
+    if (!j.ok) throw new Error(j.error || "Lỗi máy chủ");
+    return j;
+  });
+}
+function demoBackend(action, data) {
+  var u = { email: "nguoidung@gmail.com", name: "Người dùng thử", picture: "" };
+  if (action === "login") return { ok: true, token: "demo", user: u };
+  return { ok: true, user: u };
+}
+
+/* ===================== NHẬT KÝ TRONG DRIVE CỦA NGƯỜI DÙNG ===================== */
+var DRV = { token: null, exp: 0, fileId: null, client: null, demo: [] };
+function driveToken() {
+  return new Promise(function (res, rej) {
+    if (DEMO) return res("demo");
+    if (DRV.token && Date.now() < DRV.exp - 60000) return res(DRV.token);
+    if (!DRV.client) {
+      DRV.client = google.accounts.oauth2.initTokenClient({ client_id: CONFIG.CLIENT_ID, scope: DRIVE_SCOPE, login_hint: ME && ME.email, callback: function () { } });
+    }
+    DRV.client.callback = function (r) {
+      if (r.error) return rej(new Error(r.error === "access_denied" ? "Bạn chưa cho phép lưu nhật ký vào Drive" : r.error));
+      DRV.token = r.access_token; DRV.exp = Date.now() + (Number(r.expires_in) || 3600) * 1000; res(DRV.token);
+    };
+    DRV.client.error_callback = function (e) {
+      rej(new Error(e && e.type === "popup_closed" ? "Bạn đã đóng cửa sổ cấp quyền Drive" : "Trình duyệt chặn cửa sổ cấp quyền, hãy cho phép cửa sổ bật lên"));
+    };
+    DRV.client.requestAccessToken({ prompt: "" });
+  });
+}
+function gfetch(url, opt) {
+  opt = opt || {};
+  opt.headers = Object.assign({ Authorization: "Bearer " + DRV.token, "Content-Type": "application/json" }, opt.headers || {});
+  return fetch(url, opt).then(function (r) {
+    return r.json().catch(function () { return {}; }).then(function (j) {
+      if (!r.ok) { var e = new Error((j.error && j.error.message) || ("HTTP " + r.status)); e.status = r.status; throw e; }
+      return j;
+    });
+  });
+}
+function logKey() { return "pm_log_" + (ME ? ME.email : ""); }
+function logFile(forceNew) {
+  if (DEMO) return Promise.resolve("demo");
+  if (!forceNew) {
+    if (DRV.fileId) return Promise.resolve(DRV.fileId);
+    var c = LS.get(logKey()); if (c) { DRV.fileId = c; return Promise.resolve(c); }
+  }
+  var q = "name='" + LOG_TITLE + "' and mimeType='application/vnd.google-apps.spreadsheet' and trashed=false";
+  var find = forceNew ? Promise.resolve({ files: [] }) :
+    gfetch("https://www.googleapis.com/drive/v3/files?orderBy=createdTime&fields=files(id)&q=" + encodeURIComponent(q));
+  return find.then(function (r) {
+    if (r.files && r.files.length) return r.files[0].id;
+    var head = ["Thời gian", "Lĩnh vực", "Bộ phận", "Nhiệm vụ", "Điểm", "Prompt"].map(function (h) {
+      return { userEnteredValue: { stringValue: h }, userEnteredFormat: { textFormat: { bold: true, foregroundColor: { red: 1, green: 1, blue: 1 } }, backgroundColor: { red: 0.36, green: 0.3, blue: 0.94 } } };
+    });
+    return gfetch("https://sheets.googleapis.com/v4/spreadsheets", {
+      method: "POST", body: JSON.stringify({
+        properties: { title: LOG_TITLE, locale: "vi_VN", timeZone: "Asia/Ho_Chi_Minh" },
+        sheets: [{ properties: { title: LOG_SHEET, gridProperties: { frozenRowCount: 1 } }, data: [{ startRow: 0, startColumn: 0, rowData: [{ values: head }], columnMetadata: [150, 160, 190, 320, 60, 600].map(function (w) { return { pixelSize: w }; }) }] }]
+      })
+    }).then(function (s) { return s.spreadsheetId; });
+  }).then(function (id) { DRV.fileId = id; LS.set(logKey(), id); return id; });
+}
+function logUrl() { return DRV.fileId && !DEMO ? "https://docs.google.com/spreadsheets/d/" + DRV.fileId + "/edit" : ""; }
+function appendLog(row, retried) {
+  if (DEMO) { DRV.demo.push(row); return Promise.resolve(); }
+  return logFile(retried).then(function (id) {
+    return gfetch("https://sheets.googleapis.com/v4/spreadsheets/" + id + "/values/" + encodeURIComponent("'" + LOG_SHEET + "'!A:F") + ":append?valueInputOption=RAW&insertDataOption=INSERT_ROWS",
+      { method: "POST", body: JSON.stringify({ values: [row] }) });
+  }).catch(function (e) {
+    if (!retried && (e.status === 404 || e.status === 403 || e.status === 400)) { LS.del(logKey()); DRV.fileId = null; return appendLog(row, true); }
+    throw e;
+  });
+}
+function readLog() {
+  if (DEMO) return Promise.resolve(DRV.demo.slice());
+  return logFile(false).then(function (id) {
+    return gfetch("https://sheets.googleapis.com/v4/spreadsheets/" + id + "/values/" + encodeURIComponent("'" + LOG_SHEET + "'!A2:F"));
+  }).then(function (r) { return r.values || []; });
+}
+
+var GSVG = '<svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2c-2 1.5-4.5 2.4-7.2 2.4-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+
+/* ===================== TRẠNG THÁI ===================== */
+var S, ME = null, cur = 0, group = "all", lastSaved = "";
+function fresh() { return { picking: false, field: null, dept: null, roleEdited: false, inputs: [], formats: [], rules: [], length: LENGTHS[0], tone: TONES[0] }; }
+S = fresh();
+var $ = function (id) { return document.getElementById(id); };
+var stepsEl = document.querySelectorAll(".step");
+var LAST = stepsEl.length - 1;
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function val(id) { return ($(id).value || "").trim(); }
+function lines(id) { return val(id).split(/\n|;/).map(function (s) { return s.trim(); }).filter(Boolean); }
+function norm(s) { return String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d"); }
+
+/* ===================== MÀN HÌNH / ĐĂNG NHẬP ===================== */
+function show(id) { ["login", "app"].forEach(function (k) { $(k).classList.toggle("on", k === id); }); $("splash").classList.remove("on"); }
+function avatar(el, u) {
+  el.innerHTML = u.picture ? '<img src="' + esc(u.picture) + '" referrerpolicy="no-referrer" alt="">' : esc((u.name || u.email || "?").trim().charAt(0).toUpperCase());
+}
+function setUser(u) {
+  ME = u; avatar($("tAv"), u);
+  $("mName").textContent = u.name || u.email; $("mEmail").textContent = u.email;
+  DRV.fileId = LS.get(logKey()); setLogUrl(logUrl());
+}
+function setLogUrl(u) { [$("mLog"), $("dLog")].forEach(function (a) { a.href = u || "#"; a.classList.toggle("hidden", !u); }); }
+function boot() {
+  var s = LS.get("pm_session");
+  if (s && s.token && s.user) {
+    setUser(s.user); startApp();
+    backend("session", { token: s.token }).then(function (r) { setUser(r.user); LS.set("pm_session", { token: s.token, user: r.user }); })
+      .catch(function (e) { if (/SESSION_INVALID/.test(e.message)) { LS.del("pm_session"); showLogin(); toast("Phiên đăng nhập đã hết hạn, hãy đăng nhập lại"); } });
+  } else showLogin();
+}
+function showLogin() { show("login"); initGsi(); }
+var gsiReady = false;
+function initGsi() {
+  if (DEMO) {
+    $("gsiBtn").innerHTML = '<button class="gbtn" onclick="onCredential({credential:\'demo\'})">' + GSVG + '<span>Đăng nhập bằng Google (chế độ thử)</span></button>';
+    return;
+  }
+  if (!(window.google && google.accounts && google.accounts.id)) { setTimeout(initGsi, 150); return; }
+  if (!gsiReady) {
+    google.accounts.id.initialize({ client_id: CONFIG.CLIENT_ID, callback: onCredential, auto_select: false, cancel_on_tap_outside: true, context: "signin", ux_mode: "popup", itp_support: true });
+    gsiReady = true;
+  }
+  $("gsiBtn").innerHTML = "";
+  google.accounts.id.renderButton($("gsiBtn"), { type: "standard", theme: "filled_black", size: "large", shape: "pill", text: "signin_with", logo_alignment: "left", locale: "vi", width: Math.min(340, $("gsiBtn").clientWidth || 340) });
+  google.accounts.id.prompt();
+}
+function onCredential(resp) {
+  $("loginMsg").textContent = "Đang đăng nhập…";
+  backend("login", { credential: resp.credential }).then(function (r) {
+    LS.set("pm_session", { token: r.token, user: r.user });
+    $("loginMsg").textContent = "";
+    setUser(r.user); startApp(); toast("Xin chào " + (r.user.name || r.user.email) + " 👋");
+  }).catch(function (e) { $("loginMsg").textContent = "Lỗi đăng nhập: " + (e.message || e); });
+}
+function doLogout() {
+  if (!confirm("Đăng xuất khỏi Prompt Master?")) return;
+  closeAll();
+  LS.del("pm_session");
+  if (!DEMO && window.google && google.accounts) {
+    try { google.accounts.id.disableAutoSelect(); } catch (e) { }
+    if (DRV.token) try { google.accounts.oauth2.revoke(DRV.token, function () { }); } catch (e) { }
+  }
+  DRV.token = null; DRV.exp = 0; DRV.client = null; ME = null;
+  document.querySelectorAll("#app input[type=text],#app textarea").forEach(function (e) { e.value = ""; });
+  S = fresh(); lastSaved = "";
+  showLogin(); toast("Đã đăng xuất");
+}
+function startApp() { show("app"); init(); go(0, true); }
+
+/* ===================== LĨNH VỰC / BỘ PHẬN ===================== */
+function F() { return S.field != null && S.field !== OTHER ? DATA[S.field] : null; }
+function D() { var f = F(); return f && S.dept != null && S.dept !== OTHER ? f.d[S.dept] : null; }
+function fieldName() { return S.field === OTHER ? val("fieldOther") : (F() ? F().n : ""); }
+function deptName() { return S.dept === OTHER ? val("deptOther") : (D() ? D()[0] : ""); }
+
+function renderPills() {
+  var h = '<button class="pill' + (group === "all" ? " on" : "") + '" data-g="all">Tất cả</button>';
+  GROUPS.forEach(function (g, i) { h += '<button class="pill' + (group === i ? " on" : "") + '" data-g="' + i + '">' + esc(g) + "</button>"; });
+  $("pills").innerHTML = h;
+  [].forEach.call($("pills").children, function (b) { b.onclick = function () { group = b.dataset.g === "all" ? "all" : +b.dataset.g; renderPills(); renderFields(); }; });
+}
+function renderFields() {
+  var box = $("fieldTiles"), h = "";
+  DATA.forEach(function (f, i) {
+    if (group !== "all" && f.g !== group) return;
+    h += '<button class="tile' + (S.field === i ? " on" : "") + '" data-i="' + i + '"><span class="ic">' + f.i + '</span><span class="nm">' + esc(f.n) + '<span class="ct">' + f.d.length + ' bộ phận</span></span></button>';
+  });
+  h += '<button class="tile other' + (S.field === OTHER ? " on" : "") + '" data-i="-1"><span class="ic">✏️</span><span class="nm">Khác<span class="ct">Tự điền lĩnh vực</span></span></button>';
+  box.innerHTML = h;
+  [].forEach.call(box.children, function (b) { b.onclick = function () { pickField(+b.dataset.i); }; });
+}
+function changeField() { S.picking = true; $("fieldBox").classList.remove("hidden"); $("deptBox").classList.add("hidden"); $("fieldBox").scrollIntoView({ behavior: "smooth", block: "start" }); }
+function pickField(i, keepDept) {
+  if (S.field !== i) {
+    S.field = i; S.rules = S.rules.filter(function (r) { return RULES.indexOf(r) > -1; });
+    if (!keepDept) S.dept = i === OTHER ? OTHER : null;
+  }
+  S.picking = false;
+  renderFields(); renderDepts(); update();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (i === OTHER) setTimeout(function () { $("fieldOther").focus(); }, 80);
+}
+function renderDepts() {
+  var f = F();
+  var picked = S.field != null && !S.picking;
+  $("deptBox").classList.toggle("hidden", !picked);
+  $("fieldBox").classList.toggle("hidden", picked);
+  $("fieldOther").classList.toggle("hidden", S.field !== OTHER);
+  $("selbar").innerHTML = (f ? '<span style="font-size:22px">' + f.i + '</span><span>Lĩnh vực: <b>' + esc(f.n) + "</b></span>" : '<span style="font-size:22px">✏️</span><span>Lĩnh vực: <b>tự điền</b></span>') + '<button class="chg" onclick="changeField()">⇄ Đổi lĩnh vực</button>';
+  var box = $("deptTiles"), h = "";
+  if (f) f.d.forEach(function (d, i) { h += '<button class="dtile' + (S.dept === i ? " on" : "") + '" data-i="' + i + '"><span class="dot"></span>' + esc(d[0]) + "</button>"; });
+  h += '<button class="dtile other' + (S.dept === OTHER ? " on" : "") + '" data-i="-1"><span>✏️</span>' + (f ? "Khác – tự điền" : "Tự điền bộ phận / vị trí") + "</button>";
+  box.innerHTML = h;
+  [].forEach.call(box.children, function (b) { b.onclick = function () { pickDept(+b.dataset.i); }; });
+  $("deptOther").classList.toggle("hidden", S.dept !== OTHER);
+  $("deptHint").textContent = f ? "Chọn bộ phận gần nhất với công việc của bạn (" + f.d.length + " lựa chọn)." : "Nhập bộ phận hoặc vị trí cụ thể của bạn.";
+  onDept();
+}
+function pickDept(i) { S.dept = i; renderDepts(); update(); if (i === OTHER) $("deptOther").focus(); }
+function onDept() {
+  var d = D(), tasks = d ? d[2] : [];
+  $("taskSugBox").classList.toggle("hidden", !tasks.length);
+  $("taskChips").innerHTML = tasks.map(function (t) { return '<button class="chip sug">＋ ' + esc(t) + "</button>"; }).join("");
+  [].forEach.call($("taskChips").children, function (b, k) { b.onclick = function () { $("task").value = tasks[k]; update(); $("task").focus(); }; });
+  if (!S.roleEdited) $("role").value = d ? d[1] : (deptName() ? "chuyên gia " + deptName().toLowerCase() : "");
+  var f = F();
+  multiChips("ruleChips", (f ? f.r : []).concat(RULES), "rules", function (t) { return RULES.indexOf(t) < 0; });
+}
+function search(qs) {
+  var q = norm(qs.trim()), box = $("searchRes");
+  var on = q.length > 0;
+  box.classList.toggle("hidden", !on); $("fieldTiles").classList.toggle("hidden", on); $("pills").classList.toggle("hidden", on);
+  if (!on) return;
+  var res = [];
+  DATA.forEach(function (f, i) {
+    if (norm(f.n).indexOf(q) > -1) res.push([i, null, f.i, f.n, "Lĩnh vực · " + f.d.length + " bộ phận"]);
+    f.d.forEach(function (d, j) { if (norm(d[0]).indexOf(q) > -1 || norm(d[2].join(" ")).indexOf(q) > -1) res.push([i, j, f.i, d[0], f.n]); });
+  });
+  res = res.slice(0, 14);
+  box.innerHTML = res.length ? res.map(function (r, k) { return '<button class="res" data-k="' + k + '"><span style="font-size:18px">' + r[2] + "</span><span><b>" + esc(r[3]) + "</b> <small>· " + esc(r[4]) + "</small></span></button>"; }).join("")
+    : '<div class="empty">Không tìm thấy. Hãy chọn <b>Khác</b> để tự điền lĩnh vực của bạn. <button class="pill" onclick="$(\'q\').value=\'\';search(\'\');pickField(-1)">✏️ Tự điền</button></div>';
+  [].forEach.call(box.querySelectorAll(".res"), function (b) {
+    b.onclick = function () {
+      var r = res[+b.dataset.k];
+      $("q").value = ""; search("");
+      group = "all"; renderPills();
+      if (r[1] == null) pickField(r[0]);
+      else { S.field = -2; pickField(r[0], true); S.dept = r[1]; renderDepts(); update(); }
+    };
+  });
+}
+
+/* ===================== CHIP / OPTION ===================== */
+function multiChips(boxId, arr, key, isRule) {
+  var box = $(boxId);
+  box.innerHTML = arr.map(function (t) { return '<button class="chip' + (isRule && isRule(t) ? " rule" : "") + (S[key].indexOf(t) > -1 ? " on" : "") + '">' + esc(t) + "</button>"; }).join("");
+  [].forEach.call(box.children, function (b, k) {
+    b.onclick = function () { var t = arr[k], i = S[key].indexOf(t); if (i > -1) S[key].splice(i, 1); else S[key].push(t); b.classList.toggle("on"); update(); };
+  });
+}
+function singleOpts(boxId, arr, key) {
+  var box = $(boxId);
+  box.innerHTML = arr.map(function (t) { return '<button class="optn' + (S[key] === t ? " on" : "") + '">' + esc(t) + "</button>"; }).join("");
+  [].forEach.call(box.children, function (b, k) {
+    b.onclick = function () { S[key] = arr[k]; [].forEach.call(box.children, function (c) { c.classList.remove("on"); }); b.classList.add("on"); update(); };
+  });
+}
+
+/* ===================== GHÉP PROMPT ===================== */
+function build() {
+  var P = [], fld = fieldName(), dep = deptName();
+  var role = val("role") || "chuyên gia giàu kinh nghiệm";
+  var ctxField = [fld && "lĩnh vực " + fld, dep && "mảng " + dep].filter(Boolean).join(", ");
+  P.push("# VAI TRÒ");
+  P.push("Bạn là " + role + (ctxField ? ", có nhiều năm kinh nghiệm thực tế trong " + ctxField : "") + ".");
+  var ctx = [];
+  if (val("who")) ctx.push("- Tôi là: " + val("who"));
+  if (val("situation")) ctx.push("- Tình huống: " + val("situation"));
+  if (val("audience")) ctx.push("- Người sẽ đọc/sử dụng kết quả: " + val("audience"));
+  if (ctx.length) { P.push("", "# BỐI CẢNH"); P = P.concat(ctx); }
+  P.push("", "# NHIỆM VỤ");
+  P.push(val("task") || "[Mô tả việc bạn muốn AI làm]");
+  if (val("goal")) P.push("Mục tiêu cuối cùng: " + val("goal"));
+  var st = lines("steps");
+  if (st.length) { P.push("Thực hiện theo các bước:"); st.forEach(function (s, i) { P.push((i + 1) + ". " + s); }); }
+  if (S.inputs.length || val("inputDesc")) {
+    P.push("", "# DỮ LIỆU ĐẦU VÀO");
+    if (S.inputs.length) P.push("- Loại dữ liệu: " + S.inputs.join("; "));
+    if (val("inputDesc")) P.push("- Mô tả: " + val("inputDesc"));
+    if (S.inputs.length && S.inputs.indexOf(INPUTS[6]) < 0) P.push("- Chỉ sử dụng dữ liệu tôi cung cấp; nếu cần dùng thêm kiến thức bên ngoài, hãy ghi rõ.");
+  }
+  P.push("", "# YÊU CẦU ĐẦU RA");
+  P.push("- Ngôn ngữ: tiếng Việt có dấu, đúng chính tả.");
+  if (S.formats.length) P.push("- Định dạng: " + S.formats.join(", ") + ".");
+  if (S.length !== LENGTHS[0]) P.push("- Độ dài: " + S.length + ".");
+  P.push("- Giọng văn: " + S.tone.toLowerCase() + ".");
+  var stc = lines("structure");
+  if (stc.length) { P.push("- Cấu trúc gồm các mục:"); stc.forEach(function (s, i) { P.push("  " + (i + 1) + ". " + s); }); }
+  var rules = S.rules.concat(lines("rulesOther"));
+  if (rules.length) { P.push("", "# RÀNG BUỘC"); rules.forEach(function (r) { P.push("- " + r); }); }
+  if (val("example")) P.push("", "# VÍ DỤ MẪU (tham khảo cách trình bày, không sao chép nội dung)", '"""', val("example"), '"""');
+  P.push("", "# TỰ KIỂM TRA TRƯỚC KHI TRẢ LỜI");
+  P.push("- Đã làm đúng và đủ nhiệm vụ nêu trên" + (val("goal") ? ", phục vụ được mục tiêu cuối cùng." : "."));
+  if (S.formats.length || stc.length) P.push("- Đúng định dạng và đủ các mục yêu cầu.");
+  if (rules.length) P.push("- Không vi phạm ràng buộc nào ở trên.");
+  lines("criteria").forEach(function (c) { P.push("- " + c); });
+  return P.join("\n");
+}
+
+/* ===================== CHẤM ĐIỂM ===================== */
+function score() {
+  var it = [
+    [val("task").length > 15, 20, 1, "Mô tả nhiệm vụ cụ thể hơn"],
+    [!!val("goal"), 15, 2, "Nêu kết quả dùng để làm gì"],
+    [!!(val("who") || val("situation")), 10, 2, "Cho biết bạn là ai / tình huống"],
+    [!!val("audience"), 5, 2, "Cho biết ai sẽ đọc kết quả"],
+    [!!val("role"), 10, 3, "Đặt vai trò cho AI"],
+    [S.inputs.length > 0 || !!val("inputDesc"), 10, 3, "Cho biết dữ liệu bạn có"],
+    [S.formats.length > 0, 10, 4, "Chọn định dạng kết quả"],
+    [lines("structure").length > 0 || S.length !== LENGTHS[0], 5, 4, "Nêu độ dài hoặc các mục cần có"],
+    [S.rules.length + lines("rulesOther").length > 0, 10, 5, "Chọn ít nhất 1 ràng buộc"],
+    [!!(val("example") || val("criteria")), 5, 5, "Thêm ví dụ hoặc tiêu chí kết quả tốt"]
+  ];
+  var s = 0, tips = [];
+  it.forEach(function (x) { if (x[0]) s += x[1]; else tips.push([x[3], x[2]]); });
+  return { s: s, tips: tips };
+}
+function level(s) { return s >= 90 ? ["Xuất sắc", "#10b981"] : s >= 75 ? ["Tốt", "#10b981"] : s >= 50 ? ["Khá – nên bổ sung", "#f59e0b"] : ["Còn thiếu nhiều", "#ef4444"]; }
+function update() {
+  var r = score(), L = level(r.s);
+  $("miniN").textContent = r.s; $("miniN").style.color = L[1];
+  $("miniBar").style.width = r.s + "%"; $("miniBar").style.background = L[1];
+  $("ringN").textContent = r.s + "/100"; $("ringL").textContent = L[0]; $("ringL").style.color = L[1];
+  $("arc").style.stroke = L[1]; $("arc").style.strokeDashoffset = 175.9 * (1 - r.s / 100);
+  $("tips").innerHTML = r.tips.length
+    ? r.tips.map(function (t) { return '<li onclick="go(' + t[1] + ')">' + esc(t[0]) + " <small>· bước " + (t[1] + 1) + "</small></li>"; }).join("")
+    : '<li class="ok">Prompt đã đủ các thành phần quan trọng</li>';
+  if ($("peek").classList.contains("on")) $("peekOut").textContent = build();
+}
+
+/* ===================== ĐIỀU HƯỚNG ===================== */
+function guard(to) {
+  if (to > 0 && S.field == null) { toast("Hãy chọn lĩnh vực trước"); go(0, true); return false; }
+  if (to > 0 && S.field === OTHER && !val("fieldOther")) { toast("Hãy nhập tên lĩnh vực của bạn"); go(0, true); $("fieldOther").focus(); return false; }
+  if (to > 1 && !val("task")) { toast("Hãy mô tả việc bạn muốn AI làm"); go(1, true); setTimeout(function () { $("task").focus(); }, 80); return false; }
+  return true;
+}
+function go(i, force) {
+  i = Math.max(0, Math.min(LAST, i));
+  if (!force && i > cur && !guard(i)) return;
+  cur = i;
+  stepsEl.forEach(function (s, k) { s.classList.toggle("on", k === cur); });
+  [].forEach.call($("rail").children, function (li, k) { li.className = k === cur ? "on" : (k < cur ? "done" : ""); });
+  $("back").style.visibility = cur === 0 ? "hidden" : "visible";
+  $("nav").classList.toggle("hidden", cur === LAST);
+  $("next").innerHTML = cur === LAST - 1 ? "✦ Tạo prompt" : "Tiếp tục →";
+  $("hintKey").textContent = cur < LAST - 1 ? "Ctrl + Enter để tiếp tục" : "";
+  $("progBar").style.width = (cur / LAST * 100) + "%";
+  $("progTxt").textContent = cur === LAST ? "Hoàn tất ✦" : "Bước " + (cur + 1) + " / " + LAST;
+  if (cur === LAST) { $("final").value = build(); count(); $("savedNote").innerHTML = ""; }
+  update();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function count() { var t = $("final").value; $("cnt").textContent = t.length.toLocaleString("vi-VN") + " ký tự"; }
+
+/* ===================== SAO CHÉP / TẢI / NHẬT KÝ ===================== */
+function currentText() { return cur === LAST ? $("final").value : build(); }
+function toast(m) { var t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove("on"); }, 2600); }
+/* Gọi ngay trong sự kiện bấm nút để Google cho phép mở cửa sổ cấp quyền Drive */
+function logUse() {
+  var text = currentText();
+  if (!text || text === lastSaved) return;
+  lastSaved = text;
+  var row = [new Date().toLocaleString("vi-VN", { hour12: false }), fieldName(), deptName(), val("task").slice(0, 1000), score().s, text.slice(0, 49000)];
+  $("savedNote").textContent = "Đang lưu vào nhật ký trên Drive của bạn…";
+  driveToken().then(function () { return appendLog(row); }).then(function () {
+    setLogUrl(logUrl());
+    $("savedNote").innerHTML = "✓ Đã lưu vào " + (logUrl() ? '<a href="' + esc(logUrl()) + '" target="_blank">nhật ký trên Drive của bạn</a>' : "nhật ký");
+    var s = LS.get("pm_session"); if (s) backend("use", { token: s.token }).catch(function () { });
+  }).catch(function (e) { lastSaved = ""; $("savedNote").textContent = "Chưa lưu được nhật ký: " + (e.message || e); });
+}
+function copyPrompt() {
+  var text = currentText();
+  logUse();
+  var fb = function () {
+    var ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); toast("✓ Đã sao chép prompt"); } catch (e) { toast("Không sao chép được, hãy bôi đen và nhấn Ctrl+C"); }
+    document.body.removeChild(ta);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast("✓ Đã sao chép prompt"); }, fb); else fb();
+}
+function downloadPrompt() {
+  logUse();
+  var blob = new Blob(["﻿" + currentText()], { type: "text/plain;charset=utf-8" });
+  var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "prompt.txt";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+/* ===================== LỊCH SỬ ===================== */
+var HIST = [];
+function openHistory() {
+  closeAll(); $("ovl").classList.add("on"); $("drawer").classList.add("on");
+  $("hist").innerHTML = '<div class="sk"></div><div class="sk"></div><div class="sk"></div>';
+  driveToken().then(readLog).then(function (rows) {
+    HIST = rows.slice(-30).reverse().map(function (v) { return { time: v[0] || "", field: v[1] || "", dept: v[2] || "", task: v[3] || "", score: v[4] || "", prompt: v[5] || "" }; });
+    setLogUrl(logUrl());
+    $("hist").innerHTML = HIST.length ? HIST.map(function (h, i) {
+      return '<div class="hitem"><div class="meta"><span>' + esc(h.time) + "</span><span>Điểm " + esc(h.score) + '</span></div><div class="tt">' + esc(h.task || "(không có mô tả)") + '</div><div class="fd">' + esc([h.field, h.dept].filter(Boolean).join(" › ")) + '</div><div class="acts"><button onclick="reuse(' + i + ')">↻ Dùng lại</button><button onclick="copyHist(' + i + ')">📋 Sao chép</button></div></div>';
+    }).join("") : '<div class="empty" style="text-align:center;padding:40px 10px"><div style="font-size:36px">🗒️</div>Chưa có prompt nào.<br>Prompt sẽ được lưu khi bạn sao chép hoặc tải về.</div>';
+  }).catch(function (e) { $("hist").innerHTML = '<div class="empty">Không tải được lịch sử: ' + esc(e.message || e) + "</div>"; });
+}
+function reuse(i) { closeAll(); go(LAST, true); $("final").value = HIST[i].prompt; count(); lastSaved = HIST[i].prompt; toast("Đã mở lại prompt"); }
+function copyHist(i) {
+  var t = HIST[i].prompt;
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast("✓ Đã sao chép"); }, function () { toast("Không sao chép được"); });
+}
+
+/* ===================== KHÁC ===================== */
+function openPeek() { closeAll(); $("peekOut").textContent = currentText(); $("peek").classList.add("on"); $("ovl").classList.add("on"); }
+function toggleMenu(e) { e.stopPropagation(); $("menu").classList.toggle("on"); }
+function closeAll() { ["ovl", "drawer", "peek", "menu"].forEach(function (k) { $(k).classList.remove("on"); }); }
+function resetAll() {
+  closeAll();
+  if (!confirm("Xóa toàn bộ nội dung để làm prompt mới?")) return;
+  document.querySelectorAll("#app input[type=text],#app textarea").forEach(function (e) { e.value = ""; });
+  S = fresh(); lastSaved = ""; init(); go(0, true);
+}
+var inited = false;
+function init() {
+  renderPills(); renderFields(); renderDepts();
+  multiChips("inputChips", INPUTS, "inputs");
+  multiChips("formatChips", FORMATS, "formats");
+  singleOpts("lengthOpts", LENGTHS, "length");
+  singleOpts("toneOpts", TONES, "tone");
+  if (inited) return; inited = true;
+  $("rail").innerHTML = [].map.call(stepsEl, function (s, i) {
+    return '<li onclick="go(' + i + ')"><b>' + (i === LAST ? "✦" : i + 1) + "</b><span>" + esc(s.dataset.t) + "<small>" + esc(s.dataset.s) + "</small></span></li>";
+  }).join("");
+  $("q").addEventListener("input", function () { search($("q").value); });
+  $("fieldOther").oninput = function () { if (!S.roleEdited && !F()) onDept(); update(); };
+  $("deptOther").oninput = function () { if (!S.roleEdited) $("role").value = val("deptOther") ? "chuyên gia " + val("deptOther").toLowerCase() : ""; update(); };
+  $("role").oninput = function () { S.roleEdited = true; };
+  $("final").oninput = count;
+  document.addEventListener("input", function (e) { if (e.target.id !== "final" && e.target.id !== "q") update(); });
+  document.addEventListener("click", function (e) { if (!e.target.closest(".me")) $("menu").classList.remove("on"); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeAll();
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && $("app").classList.contains("on") && cur < LAST) { e.preventDefault(); go(cur + 1); }
+  });
+  $("back").onclick = function () { go(cur - 1); };
+  $("next").onclick = function () { go(cur + 1); };
+}
+boot();
+</script>
+</body>
+</html>
